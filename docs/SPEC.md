@@ -99,3 +99,34 @@ Settings window tabs: Slots, Lock, Schedule, General (launch at login via `SMApp
 
 ## Findings
 _Filled in during development (e.g. lock-screen behavior on macOS 27)._
+
+### Lock screen and a wallpaper set at lock time (macOS 27.2, checked 2026-12-05)
+
+**Question:** if WallSlot calls `NSWorkspace.setDesktopImageURL` right after `com.apple.screenIsLocked`, does the new image show on the lock screen?
+
+**Answer: not verified. Likely the desktop changes, but the lock screen may keep the image it already showed.** Nobody has looked at a locked screen yet; everything below is indirect.
+
+Verified (read-only checks on macOS 27.2):
+- The lock screen is drawn live by `WallpaperAgent`, not from a cached picture. The unified log for a lock shows `loginwindow` taking wallpaper assertions (`contentType: desktop`, for the display's current Space) and `WallpaperAgent` switching `Presentation mode 'default' -> 'locked'`. So the lock screen shows the **desktop wallpaper of the current Space**, the same thing `setDesktopImageURL` changes.
+- Order of events in that log: shield window raised (`com.apple.shieldWindowRaised`) → wallpaper assertions taken → presentation mode `locked` → `com.apple.screenIsLocked` posted (about 0.6 s after the shield). The lock screen is already showing the old wallpaper by the time WallSlot hears about the lock.
+- The old mechanism (a cached `lockscreen.png` under `/Library/Caches/Desktop Pictures/`) is no longer written.
+- The wallpaper store (`~/Library/Application Support/com.apple.wallpaper/Store/Index.plist`) has entries for all displays and Spaces, per display and per Space, but no separate lock-screen entry. On unlock the log shows `com.apple.screenLockUIIsShown` / `screenLockUIIsHidden`, then `shieldWindowLowered`, then `com.apple.screenIsUnlocked`.
+
+Not verified:
+- Whether `WallpaperAgent` redraws the lock screen when the desktop picture changes while presentation mode is `locked`. If it does, the lock slot shows (possibly after a short swap from the old image); if not, it only shows after unlock.
+- When the display is asleep at lock time (lid close, display sleep), the change may simply be visible on wake. Untested.
+- Behaviour with several displays or several Spaces (`setDesktopImageURL` only changes the current Space, which is also the one the lock screen asserts).
+- If "Show as screen saver" is on with an Aerial, the lock screen may show the Aerial instead of the picture.
+
+Web sources (no first-party documentation of this): Apple forum and community threads say that since Sonoma the lock screen always mirrors the desktop wallpaper and cannot be set separately (developer.apple.com/forums/thread/755776; discussions.apple.com threads on Sonoma/Sequoia lock screen wallpaper). No source covers changing the wallpaper *after* the lock started. Apple DTS has said there is no API for wallpaper internals (developer.apple.com/forums/thread/761394).
+
+Result in the app: the Lock tab carries a short note that a slot applied when locking always changes the desktop but may not show on the lock screen itself.
+
+How to confirm (a person at the Mac):
+1. Fill two slots with very different images (e.g. slot 1 red, slot 2 blue). Apply slot 1.
+2. Settings → Lock: turn on "Change wallpaper on lock / unlock", When locking = slot 2, When unlocking = Restore previous wallpaper.
+3. Lock with ⌃⌘Q and keep the display on. Look at the lock screen for ~5 s: red (old), blue (new), or red then blue?
+4. Unlock. The desktop should be red again (restore).
+5. Repeat with the display asleep: lock, wait until the display turns off, press a key. Note the colour shown.
+6. Optional: with two displays; with "Show as screen saver" on in Wallpaper settings.
+7. To see the timing, run in Terminal before locking: `log stream --style compact --predicate 'process == "WallpaperAgent" AND eventMessage CONTAINS "Presentation"'` and compare with the moment the image changes. Write the result here.
