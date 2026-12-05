@@ -1,4 +1,5 @@
 import AppKit
+import PhotosUI
 import SwiftUI
 
 /// Settings tab: the 3×3 slot grid.
@@ -57,6 +58,8 @@ private struct SlotTile: View {
 
     @State private var isTargeted = false
     @State private var showsSystemWallpapers = false
+    @State private var showsPhotos = false
+    @State private var photo: PhotosPickerItem?
 
     private var size: CGSize { ThumbnailGeometry.tileSize }
 
@@ -85,6 +88,7 @@ private struct SlotTile: View {
             HStack(spacing: 4) {
                 Menu {
                     Button(L("From a File…"), action: choose)
+                    Button(L("From Photos…")) { showsPhotos = true }
                     Button(L("macOS Wallpapers…")) { showsSystemWallpapers = true }
                 } label: {
                     Text(L("Choose…"))
@@ -110,6 +114,12 @@ private struct SlotTile: View {
             setImage(url)
             return true
         } isTargeted: { isTargeted = $0 }
+        .photosPicker(isPresented: $showsPhotos, selection: $photo, matching: .images, photoLibrary: .shared())
+        .onChange(of: photo) { _, item in
+            guard let item else { return }
+            photo = nil
+            Task { await importPhoto(item) }
+        }
         .sheet(isPresented: $showsSystemWallpapers) {
             SystemWallpaperPicker(
                 slotIndex: slot.index,
@@ -177,6 +187,18 @@ private struct SlotTile: View {
         panel.prompt = L("Choose")
         guard panel.runModal() == .OK, let url = panel.url else { return }
         setImage(url)
+    }
+
+    /// Copies a picture chosen in the Photos picker into the slot.
+    private func importPhoto(_ item: PhotosPickerItem) async {
+        do {
+            guard let data = try await item.loadTransferable(type: Data.self) else { throw PhotoImport.Failure() }
+            let file = try PhotoImport.write(data, contentType: item.supportedContentTypes.first)
+            defer { try? FileManager.default.removeItem(at: file) } // our own temporary copy; the slot keeps its own
+            setImage(file)
+        } catch {
+            onError(L("Could not use the photo: %@", error.localizedDescription))
+        }
     }
 
     @discardableResult
