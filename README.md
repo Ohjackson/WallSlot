@@ -5,7 +5,7 @@
 <h1 align="center">WallSlot</h1>
 
 <p align="center">
-  Nine wallpaper slots in your Mac's menu bar. Switch with a click or <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>1</kbd>–<kbd>9</kbd>, when the screen locks, or on a schedule.
+  Nine wallpaper slots in your Mac's menu bar. Switch with a click, when the screen locks, or on a schedule.
 </p>
 
 <p align="center">
@@ -17,20 +17,21 @@
 
 ## Why
 
-Changing the wallpaper on a Mac means opening System Settings, finding the picture again and clicking through it, every time. WallSlot keeps up to nine pictures one click or one shortcut away: a calm one for focus, a bright one for the afternoon, a plain one for screen sharing. It can also switch for you when the screen locks or at the times you pick. No Dock icon, no accounts, no network.
+Changing the wallpaper on a Mac means opening System Settings, finding the picture again and clicking through it, every time. WallSlot keeps up to nine pictures one click away: a calm one for focus, a bright one for the afternoon, a plain one for screen sharing. It can also switch for you when the screen locks or at the times you pick. No Dock icon, no accounts, no network.
 
 ## Features
 
 - **Nine slots.** Each slot holds one picture (PNG, JPEG or HEIC) and an optional name. WallSlot keeps its own copy of the picture, so moving or deleting the original doesn't break the slot.
-- **One click or one shortcut.** The menu lists your filled slots with a thumbnail; the current one has a checkmark. <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>1</kbd> … <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>9</kbd> apply slot 1…9 from any app. The shortcuts need no Accessibility permission and can be turned off.
+- **One panel.** Click the menu bar icon for a panel with the slot in use, all nine slots as thumbnails (click one to apply it), the lock and schedule switches, a button that turns every automatic change off or back on, and your recent wallpaper changes.
 - **Every display.** A slot is applied to all connected displays, and a display you connect later gets the current slot too.
 - **Lock and unlock.** On lock, apply a slot of your choice (or do nothing). On unlock, bring back the wallpaper from before the lock, apply a slot, or follow the schedule.
 - **Schedule.**
   - *Time rules:* a list like `08:00 → 1`, `18:00 → 3`, optionally only on some weekdays.
   - *Rotation:* every 5 to 720 minutes, go through a set of slots in order or shuffled.
 
-  A manual change pauses the schedule until its next step, and the menu has a **Pause schedule** toggle. The schedule doesn't poll: it sets one timer for the next change and checks again after wake, unlock, and clock or time zone changes.
+  A manual change pauses the schedule until its next step, and the panel has a **Pause schedule** switch. The schedule doesn't poll: it sets one timer for the next change and checks again after wake, unlock, and clock or time zone changes.
 - **Stays out of the way.** Lives in the menu bar and can show the current slot number next to its icon.
+- **English and Korean.** WallSlot follows your Mac's language.
 - **Tiny.** One Swift package with AppKit and SwiftUI and nothing else.
 
 Weather-based switching is planned for a later version; it isn't in 1.0.
@@ -63,15 +64,11 @@ To start WallSlot at login, open **Settings → General** and turn on **Launch a
 
 ## Usage
 
-1. Click the menu bar icon and choose **Settings…**.
+1. Click the menu bar icon and choose **Open Settings**.
 2. In **Slots**, pick a picture for each slot you want and give it a name if you like.
-3. Click a slot in the menu, or press its shortcut.
+3. Click a slot in the panel to apply it.
 
-| Shortcut | Action |
-| --- | --- |
-| <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>1</kbd> … <kbd>⌃</kbd> <kbd>⌥</kbd> <kbd>9</kbd> | Apply slot 1 … 9 (works everywhere) |
-| <kbd>⌘</kbd> <kbd>,</kbd> | Settings (with the menu open) |
-| <kbd>⌘</kbd> <kbd>Q</kbd> | Quit WallSlot (with the menu open) |
+Right-click the menu bar icon for **Settings…** (<kbd>⌘</kbd> <kbd>,</kbd>) and **Quit WallSlot** (<kbd>⌘</kbd> <kbd>Q</kbd>). The panel closes on <kbd>Esc</kbd> or a click outside it.
 
 Settings has four tabs:
 
@@ -80,9 +77,9 @@ Settings has four tabs:
 | **Slots** | The picture and name of each slot |
 | **Lock** | What happens when the screen locks and unlocks |
 | **Schedule** | Off, time rules or rotation |
-| **General** | Launch at login, shortcuts on or off, the slot number in the menu bar |
+| **General** | Launch at login, the slot number in the menu bar |
 
-When several things want to change the wallpaper, the most direct one wins: a click or shortcut, then lock and unlock, then the schedule. While the screen is locked the schedule waits, and catches up when you unlock.
+When several things want to change the wallpaper, the most direct one wins: a click, then lock and unlock, then the schedule. While the screen is locked the schedule waits, and catches up when you unlock.
 
 ## Known limits
 
@@ -106,11 +103,12 @@ swift test
 
 | Path | Purpose |
 | --- | --- |
-| `Sources/WallSlot/App/` | App delegate, menu bar item, Settings window, General tab, menu bar icon |
-| `Sources/WallSlot/Core/` | Slots, wallpaper service, settings storage, shared session state |
-| `Sources/WallSlot/Features/Slots/` | Slot menu items, the Slots tab, global shortcuts |
+| `Sources/WallSlot/App/` | App delegate, menu bar item and panel, Settings window, General tab, menu bar icon |
+| `Sources/WallSlot/Core/` | Slots, wallpaper service, settings storage, shared session state, localization |
+| `Sources/WallSlot/Features/Slots/` | The slot grid in the panel, the Slots tab |
 | `Sources/WallSlot/Features/Lock/` | Lock and unlock watching and actions |
 | `Sources/WallSlot/Features/Schedule/` | Time rules, rotation and the timer |
+| `Resources/<language>.lproj/` | Translations; English is the source text, `ko.lproj` holds Korean |
 | `scripts/build-app.sh` | Builds the `.app` bundle; `--install` copies it to `/Applications` |
 | `scripts/make-dmg.sh` | Builds a drag-to-install `.dmg` for releases |
 | `scripts/make-icon.swift` | Regenerates `Resources/AppIcon.icns` and `docs/icon.png` |

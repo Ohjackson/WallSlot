@@ -1,10 +1,11 @@
 # WallSlot — Spec
 
-A menu bar app for macOS that switches the desktop wallpaper from up to nine saved slots: by click or hotkey, when the screen locks or unlocks, and on a schedule.
+A menu bar app for macOS that switches the desktop wallpaper from up to nine saved slots: by click, when the screen locks or unlocks, and on a schedule.
 
 - Platform: macOS 14+, Apple Silicon and Intel
 - Language: Swift 6 (SwiftPM executable, no third-party dependencies)
-- UI: AppKit `NSStatusItem` + `NSMenu` for the menu bar, SwiftUI (in `NSHostingController`) for the Settings window
+- UI: AppKit `NSStatusItem` that opens a borderless `NSPanel` under the menu bar; SwiftUI (in `NSHostingController`) for the panel and the Settings window
+- Languages: English (source text) and Korean, following the system language
 - No Dock icon (`LSUIElement`), not sandboxed, distributed as a signed `.app` / DMG from GitHub releases
 - Bundle id: `dev.micheal.WallSlot`
 - License: MIT
@@ -14,8 +15,8 @@ A menu bar app for macOS that switches the desktop wallpaper from up to nine sav
 ### 1. Slots (v1)
 - Nine slots. Each slot holds one image (PNG, JPEG, HEIC), an optional name, and is either filled or empty.
 - Choosing an image copies it into `~/Library/Application Support/WallSlot/Slots/`, so moving or deleting the original does not break the slot.
-- The menu lists filled slots as `1  Name` with a small thumbnail; clicking one applies it. The current slot has a checkmark.
-- Global hotkeys: ⌃⌥1 … ⌃⌥9 apply slot 1…9 (Carbon `RegisterEventHotKey`, no Accessibility permission). Can be turned off in Settings.
+- The panel shows all nine slots as a 3×3 grid of thumbnails with their number and name; clicking a filled one applies it, clicking an empty one opens Settings. The current slot is marked.
+- No global hotkeys (removed after v1).
 - Applying sets the image on every connected display. When a display is connected later, the current slot is applied to it too.
 
 ### 2. Lock / unlock (v1)
@@ -29,13 +30,13 @@ A menu bar app for macOS that switches the desktop wallpaper from up to nine sav
 - Time rules: a list of `HH:mm → slot N`, optionally limited to weekdays. The rule whose time is the latest one not after now is active.
 - Rotation: every N minutes (5…720), go through a chosen set of slots in order or shuffled.
 - One timer armed for the next boundary (no per-minute polling). Re-evaluated on launch, wake, unlock, system clock change and time zone change.
-- A manual slot change, or a slot applied on lock / unlock, pauses the schedule until its next boundary. The menu has a "Pause schedule" toggle.
+- A manual slot change, or a slot applied on lock / unlock, pauses the schedule until its next boundary. The panel has a "Pause schedule" switch.
 
 ### 4. Weather (later, beta)
 Not in v1. Planned shape: a Beta toggle; weather from Open-Meteo (no API key) for a city the user types or the current location; map conditions (clear, cloudy, rain, snow, night) to slots; re-check every 30 minutes. WeatherKit is avoided because it needs a paid developer entitlement, which open-source builds can't share.
 
 ### Trigger priority
-Manual (click / hotkey) > lock / unlock > schedule.
+Manual (click) > lock / unlock > schedule.
 
 ## Known limits
 - macOS applies a wallpaper change only to the **current Space** of each display. Other Spaces keep their wallpaper. This is a platform limit (`NSWorkspace.setDesktopImageURL`), shown as a note in Settings.
@@ -46,17 +47,17 @@ Manual (click / hotkey) > lock / unlock > schedule.
 ```
 Package.swift
 Sources/WallSlot/
-  App/                  main.swift, AppDelegate.swift, StatusMenu.swift, SettingsWindow.swift,
-                        GeneralSettingsView.swift, MenuBarIcon.swift
+  App/                  main.swift, AppDelegate.swift, StatusPanel.swift, StatusPanelView.swift,
+                        PanelComponents.swift, SettingsWindow.swift, GeneralSettingsView.swift, MenuBarIcon.swift
   Core/                 Slot.swift, SlotStore.swift, WallpaperService.swift, AppSettings.swift,
-                        SettingsStore.swift, SessionState.swift, Observe.swift
+                        SettingsStore.swift, SessionState.swift, Observe.swift, Localization.swift
   Features/
-    Slots/              SlotsMenuSection.swift, SlotsSettingsView.swift, HotKeyCenter.swift, SlotsSettings.swift
-    Lock/               LockMenuSection.swift, LockSettingsView.swift, LockWatcher.swift, LockSettings.swift
-    Schedule/           ScheduleMenuSection.swift, ScheduleSettingsView.swift, ScheduleEngine.swift, ScheduleSettings.swift
+    Slots/              SlotsPanelSection.swift, SlotsSettingsView.swift, SlotsLogic.swift, SlotsSettings.swift
+    Lock/               LockPanelSection.swift, LockSettingsView.swift, LockWatcher.swift, LockSettings.swift
+    Schedule/           SchedulePanelSection.swift, ScheduleSettingsView.swift, ScheduleEngine.swift, ScheduleSettings.swift
 Tests/WallSlotTests/
-  Core/  Slots/  Lock/  Schedule/
-Resources/AppIcon.icns
+  App/  Core/  Slots/  Lock/  Schedule/
+Resources/AppIcon.icns, en.lproj/, ko.lproj/
 scripts/build-app.sh, make-icon.swift, make-dmg.sh
 docs/SPEC.md, icon.png, screenshot.png
 README.md, LICENSE, .gitignore
@@ -66,32 +67,50 @@ README.md, LICENSE, .gitignore
 - `Slot`: `index` (1…9), `name`, `imageFileName` (inside the Slots folder), `isFilled`, `displayName` ("Slot N" when the name is blank).
 - `SlotStore` (`@MainActor @Observable`): the nine slots, `currentSlot`, `slot(_:)`, `imageURL(for:)`, `apply(_ index:, reason: ApplyReason) -> Bool`, `snapshot() -> WallpaperSnapshot` (tagged with the current slot), `restore(_ snapshot: WallpaperSnapshot)` (recorded as `.unlock`), `setImage(_ url:, for index:)`, `clear(_ index:)`, `rename(_:to:)`. `ApplyReason` = `.manual`, `.lock`, `.unlock`, `.schedule`. The slot list and current slot are saved in `slots.json` next to `settings.json`; images are copied into `Slots/` under a new file name each time (macOS caches desktop pictures by URL).
 - `WallpaperService` (protocol `WallpaperSetting`, faked in tests): `snapshot() -> WallpaperSnapshot` (current image URL per display), `set(_ url:)` on all displays, `restore(_:)`, `onScreensChanged` (SlotStore re-applies the current slot when a display is added).
-- `SessionState` (`@MainActor @Observable`): `isLocked`, `lockedAt`, `lastManualChange: Date?`, `lastApply: AppliedChange?` (slot, reason, date), and `scheduledSlot: ((Date) -> Int?)?`. Lock writes `isLocked`; SlotStore writes `lastApply` / `lastManualChange`; Schedule reads them and sets `scheduledSlot`, which Lock calls for "follow the schedule". Every change of `isLocked` posts `SessionState.lockDidChange`.
+- `SessionState` (`@MainActor @Observable`): `isLocked`, `lockedAt`, `lastManualChange: Date?`, `lastApply: AppliedChange?` (slot, reason, date), `history: [AppliedChange]` (newest first, at most 20, for the panel's Recent activity), and `scheduledSlot: ((Date) -> Int?)?`. Lock writes `isLocked`; SlotStore writes `lastApply` / `lastManualChange` / `history` through `record(_:)`; Schedule reads them and sets `scheduledSlot`, which Lock calls for "follow the schedule". Every change of `isLocked` posts `SessionState.lockDidChange`.
 - Unlock order: Lock runs its unlock action first, then sets `isLocked = false`. Schedule, on `lockDidChange` to unlocked, catches up only if Lock did not apply anything for this unlock (`lastApply` is not an `.unlock` after `lockedAt`) and a schedule boundary passed while locked.
-- `AppSettings`: Codable root `{ slots: SlotsSettings, lock: LockSettings, schedule: ScheduleSettings, general: GeneralSettings }`, saved as JSON at `~/Library/Application Support/WallSlot/settings.json`. Every settings struct decodes missing keys with defaults (`KeyedDecodingContainer.value(_:default:)`), so adding a field never breaks an existing file. Each feature's struct lives in its feature folder and is owned by that feature. `SlotsSettings.hotkeysEnabled` exists from the start because the General tab toggles it.
-- `observeChanges { … }` (`Core/Observe.swift`) re-runs a closure when `@Observable` values it read change; `ActionMenuItem` (`App/StatusMenu.swift`) is a closure-based menu item for feature menu sections.
+- `AppSettings`: Codable root `{ slots: SlotsSettings, lock: LockSettings, schedule: ScheduleSettings, general: GeneralSettings }`, saved as JSON at `~/Library/Application Support/WallSlot/settings.json`. Every settings struct decodes missing keys with defaults (`KeyedDecodingContainer.value(_:default:)`), so adding a field never breaks an existing file. Each feature's struct lives in its feature folder and is owned by that feature. `SlotsSettings` is empty since hotkeys were removed; an old `hotkeysEnabled` key is ignored.
+- `observeChanges { … }` (`Core/Observe.swift`) re-runs a closure when `@Observable` values it read change; `ActionMenuItem` (`App/StatusPanel.swift`) is a closure-based menu item for the right-click menu.
+- Text: `L("English text")` / `L("format", args…)` (`Core/Localization.swift`) looks the English text up in `Resources/<language>.lproj/Localizable.strings` through `Bundle.main`; `build-app.sh` copies the `.lproj` folders into the app and lists `en`, `ko` in `CFBundleLocalizations`. SwiftUI views never take a raw string literal (it would skip `L`); `LocalizationTests` checks that every key has a Korean entry and that the format specifiers match.
 - Each feature exposes three things that `App/` already calls:
-  - `XMenuSection.items(store:settings:) -> [NSMenuItem]`, rebuilt every time the menu opens
+  - `XPanelSection(store:settings:)` (a SwiftUI section of the panel, built from `PanelSection` / `PanelRow`)
   - `XSettingsView(store:settings:)` (a SwiftUI tab)
-  - a `start(store:settings:session:)` entry point called once from `AppDelegate` (`HotKeyCenter.start`, `LockWatcher.start`, `ScheduleEngine.start`)
+  - a `start(store:settings:session:)` entry point called once from `AppDelegate` (`LockWatcher.start`, `ScheduleEngine.start`)
 
-## Menu
+## Panel
+
+A click on the menu bar icon opens a rounded, blurred panel under it (360 pt wide). It closes on Esc, a click outside, or when another app takes focus. A right-click on the icon shows a small menu: Settings… (⌘,) and Quit WallSlot (⌘Q).
 
 ```
-1  Mountain          ✓
-2  Ocean
-…
+[thumbnail]  Slot 3 · Mountain
+             Time rules · today 18:00 → 1 · Lock switching on
 ─────────────
-Schedule: Time rules · next 18:00 → 3
-Pause schedule
+Slots
+ [1] [2] [3]
+ [4] [5] [6]      3×3 thumbnails; click to apply
+ [7] [8] [9]
 ─────────────
-Change on lock / unlock   (toggle)
+Lock
+ Change on lock and unlock          (switch)
+   When locking                     (picker)
+   When unlocking                   (picker)
 ─────────────
-Settings…            ⌘,
-Quit WallSlot        ⌘Q
+Schedule
+ Change on a schedule               (Off / Time rules / Rotation)
+   Pause schedule                   (switch)
+─────────────
+[Open Settings]   [Stop automatic changes]
+─────────────
+Recent activity
+ 7:49 PM   Slot 3 · Mountain · schedule
+ …         (up to 6)
+─────────────
+WallSlot 1.0                        Quit WallSlot
 ```
 
-Settings window tabs: Slots, Lock, Schedule, General (launch at login via `SMAppService`, hotkeys on/off, about).
+"Stop automatic changes" turns lock switching off and pauses the schedule (its rules stay); the same button ("Resume automatic changes") turns both back on.
+
+Settings window tabs: Slots, Lock, Schedule, General (launch at login via `SMAppService`, slot number in the menu bar, about).
 
 ## Icons
 - Menu bar: a monochrome template image drawn in code (`MenuBarIcon.swift`), 18 pt: a rounded picture frame with a small mountain. Optional: show the current slot number next to it.
