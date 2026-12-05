@@ -2,14 +2,18 @@ import XCTest
 @testable import WallSlot
 
 final class SlotsPanelLogicTests: XCTestCase {
-    func testAllNineTilesInOrderWithCurrentMarked() {
-        let slots = [Slot(index: 5, name: "Ocean", imageFileName: "5-a.png")] + (1...9).filter { $0 != 5 }.map { Slot(index: $0) }.reversed()
+    func testOnlyFilledTilesInOrderWithCurrentMarked() {
+        let filled = [Slot(index: 5, name: "Ocean", imageFileName: "5-a.png"), Slot(index: 2, imageFileName: "2-a.png")]
+        let slots = filled + (1...9).filter { $0 != 5 && $0 != 2 }.map { Slot(index: $0) }.reversed()
         let tiles = SlotsPanelLogic.tiles(slots: slots, current: 5)
-        XCTAssertEqual(tiles.map(\.index), Array(1...9))
-        XCTAssertEqual(tiles.filter(\.isFilled).map(\.index), [5])
+        XCTAssertEqual(tiles.map(\.index), [2, 5])
         XCTAssertEqual(tiles.filter(\.isCurrent).map(\.index), [5])
-        XCTAssertEqual(tiles[4].title, "Ocean")
-        XCTAssertEqual(tiles[0].title, "Slot 1")
+        XCTAssertEqual(tiles[1].title, "Ocean")
+        XCTAssertEqual(tiles[0].title, "Slot 2")
+    }
+
+    func testNoTilesWhenNothingIsSaved() {
+        XCTAssertEqual(SlotsPanelLogic.tiles(slots: Slot.range.map { Slot(index: $0) }, current: nil), [])
     }
 
     func testNoCurrentWhenNothingApplied() {

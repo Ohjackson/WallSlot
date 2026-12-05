@@ -10,11 +10,9 @@
 
 /* 패널: 슬롯 */
 "Slots" = "슬롯";
-"Empty" = "비어 있음";
+"No slots saved yet. Add pictures in Settings." = "아직 저장한 슬롯이 없어요. 설정에서 그림을 넣어요.";
 "Apply %@" = "%@ 적용";
 "%@, current" = "%@, 지금 적용됨";
-"Add a picture in Settings" = "설정에서 그림 넣기";
-"Click an empty slot to add a picture in Settings." = "빈 슬롯을 누르면 설정에서 그림을 넣을 수 있어요.";
 
 /* 패널·설정: 잠금 */
 "Lock" = "잠금";

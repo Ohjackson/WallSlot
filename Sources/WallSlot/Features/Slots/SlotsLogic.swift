@@ -1,7 +1,7 @@
 import AppKit
 import UniformTypeIdentifiers
 
-/// One slot as the panel's 3×3 grid shows it, decided without SwiftUI.
+/// One slot as the panel's grid shows it, decided without SwiftUI.
 struct SlotTileModel: Equatable, Identifiable {
     var index: Int
     var title: String
@@ -11,9 +11,10 @@ struct SlotTileModel: Equatable, Identifiable {
 }
 
 enum SlotsPanelLogic {
-    /// All nine slots in order, filled or not.
+    /// The filled slots in order. Empty slots are filled in Settings, so the panel leaves them out.
     static func tiles(slots: [Slot], current: Int?) -> [SlotTileModel] {
         slots
+            .filter(\.isFilled)
             .sorted { $0.index < $1.index }
             .map { SlotTileModel(index: $0.index, title: $0.displayName, isFilled: $0.isFilled, isCurrent: $0.index == current) }
     }
