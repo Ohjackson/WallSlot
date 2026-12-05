@@ -70,7 +70,7 @@ final class StatusPanelController: NSObject {
         statusItem.button?.highlight(true)
 
         clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
-            MainActor.assumeIsolated { self?.closePanel() }
+            MainActor.assumeIsolated { self?.closePanelUnlessPressingButton() }
         }
     }
 
@@ -80,6 +80,13 @@ final class StatusPanelController: NSObject {
         statusItem.button?.highlight(false)
         if let clickMonitor { NSEvent.removeMonitor(clickMonitor) }
         clickMonitor = nil
+    }
+
+    /// A press on the status item takes focus from the panel before the button's action runs.
+    /// Closing here would let that action reopen the panel, so leave it to the button to toggle.
+    private func closePanelUnlessPressingButton() {
+        if NSEvent.pressedMouseButtons != 0, buttonFrameOnScreen()?.contains(NSEvent.mouseLocation) == true { return }
+        closePanel()
     }
 
     private func makePanel() -> StatusPanel {
@@ -104,7 +111,7 @@ final class StatusPanelController: NSObject {
 
         let center = NotificationCenter.default
         observers.append(center.addObserver(forName: NSWindow.didResignKeyNotification, object: panel, queue: .main) { [weak self] _ in
-            MainActor.assumeIsolated { self?.closePanel() }
+            MainActor.assumeIsolated { self?.closePanelUnlessPressingButton() }
         })
         // The panel grows and shrinks with its content (e.g. a section opening or closing); keep it pinned under the menu bar.
         observers.append(center.addObserver(forName: NSWindow.didResizeNotification, object: panel, queue: .main) { [weak self] _ in
