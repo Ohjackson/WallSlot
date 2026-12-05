@@ -31,7 +31,7 @@ Changing the wallpaper on a Mac means opening System Settings, finding the pictu
 
   A manual change pauses the schedule until its next step, and the panel has a **Pause schedule** switch. The schedule doesn't poll: it sets one timer for the next change and checks again after wake, unlock, and clock or time zone changes.
 - **Stays out of the way.** Lives in the menu bar and can show the current slot number next to its icon.
-- **English and Korean.** WallSlot follows your Mac's language.
+- **English and Korean.** WallSlot follows your Mac's language, or the one you pick in **Settings → General**.
 - **Tiny.** One Swift package with AppKit and SwiftUI and nothing else.
 
 Weather-based switching is planned for a later version; it isn't in 1.0.
@@ -65,7 +65,8 @@ To start WallSlot at login, open **Settings → General** and turn on **Launch a
 ## Usage
 
 1. Click the menu bar icon and choose **Open Settings**.
-2. In **Slots**, click **Choose…** under a slot and pick **From a File…** or **macOS Wallpapers…**. Give the slot a name if you like.
+2. In **Slots**, click **Choose…** under a slot and pick **From a File…**, **From Photos…** or **macOS Wallpapers…**. Give the slot a name if you like.
+4. Changed your mind? **Back** at the top of the Slots tab puts back the wallpaper from before the last slot you applied.
 3. Click a slot in the panel to apply it.
 
 Right-click the menu bar icon for **Settings…** (<kbd>⌘</kbd> <kbd>,</kbd>) and **Quit WallSlot** (<kbd>⌘</kbd> <kbd>Q</kbd>). The panel closes on <kbd>Esc</kbd> or a click outside it.
@@ -77,7 +78,7 @@ Settings has four tabs:
 | **Slots** | The picture and name of each slot |
 | **Lock** | What happens when the screen locks and unlocks |
 | **Schedule** | Off, time rules or rotation |
-| **General** | Launch at login, the slot number in the menu bar |
+| **General** | Launch at login, the slot number in the menu bar, the language |
 
 When several things want to change the wallpaper, the most direct one wins: a click, then lock and unlock, then the schedule. While the screen is locked the schedule waits, and catches up when you unlock.
 

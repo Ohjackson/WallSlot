@@ -5,7 +5,7 @@ A menu bar app for macOS that switches the desktop wallpaper from up to nine sav
 - Platform: macOS 14+, Apple Silicon and Intel
 - Language: Swift 6 (SwiftPM executable, no third-party dependencies)
 - UI: AppKit `NSStatusItem` that opens a borderless `NSPanel` under the menu bar; SwiftUI (in `NSHostingController`) for the panel and the Settings window
-- Languages: English (source text) and Korean, following the system language
+- Languages: English (source text) and Korean; follows the system language unless one is picked in Settings → General
 - No Dock icon (`LSUIElement`), not sandboxed, distributed as a signed `.app` / DMG from GitHub releases
 - Bundle id: `dev.micheal.WallSlot`
 - License: MIT
@@ -15,7 +15,7 @@ A menu bar app for macOS that switches the desktop wallpaper from up to nine sav
 ### 1. Slots (v1)
 - Nine slots. Each slot holds one image (PNG, JPEG, HEIC), an optional name, and is either filled or empty.
 - Choosing an image copies it into `~/Library/Application Support/WallSlot/Slots/`, so moving or deleting the original does not break the slot.
-- A slot's picture comes from a file (open panel or drag and drop) or from the wallpapers that ship with macOS (`SystemWallpapers`): the `.heic` pictures in `/System/Library/Desktop Pictures` and its `.wallpapers/<name>/` folders, and `Solid Colors/*.png`, in the order of `.orderedPictures.plist`, previewed from `.thumbnails/`. `.madesktop` entries are left out: they point to pictures macOS downloads on demand. Picking one names an unnamed slot after the wallpaper.
+- A slot's picture comes from a file (open panel or drag and drop), from the Photos library (`PhotosPicker`; PNG, JPEG and HEIC are kept, other formats are converted to JPEG by `PhotoImport`), or from the wallpapers that ship with macOS (`SystemWallpapers`): the `.heic` pictures in `/System/Library/Desktop Pictures` and its `.wallpapers/<name>/` folders, and `Solid Colors/*.png`, in the order of `.orderedPictures.plist`, previewed from `.thumbnails/`. `.madesktop` entries are left out: they point to pictures macOS downloads on demand. Picking one names an unnamed slot after the wallpaper.
 - The panel shows all nine slots as a 3×3 grid of thumbnails with their number and name; clicking a filled one applies it, clicking an empty one opens Settings. The current slot is marked.
 - No global hotkeys (removed after v1).
 - Applying sets the image on every connected display. When a display is connected later, the current slot is applied to it too.
@@ -67,13 +67,13 @@ README.md, LICENSE, .gitignore
 
 ### Core contracts (owned by the foundation step; features do not edit `Core/` or `App/`)
 - `Slot`: `index` (1…9), `name`, `imageFileName` (inside the Slots folder), `isFilled`, `displayName` ("Slot N" when the name is blank).
-- `SlotStore` (`@MainActor @Observable`): the nine slots, `currentSlot`, `slot(_:)`, `imageURL(for:)`, `apply(_ index:, reason: ApplyReason) -> Bool`, `snapshot() -> WallpaperSnapshot` (tagged with the current slot), `restore(_ snapshot: WallpaperSnapshot)` (recorded as `.unlock`), `setImage(_ url:, for index:)`, `clear(_ index:)`, `rename(_:to:)`. `ApplyReason` = `.manual`, `.lock`, `.unlock`, `.schedule`. The slot list and current slot are saved in `slots.json` next to `settings.json`; images are copied into `Slots/` under a new file name each time (macOS caches desktop pictures by URL).
+- `SlotStore` (`@MainActor @Observable`): the nine slots, `currentSlot`, `slot(_:)`, `imageURL(for:)`, `apply(_ index:, reason: ApplyReason) -> Bool`, `snapshot() -> WallpaperSnapshot` (tagged with the current slot), `restore(_ snapshot:, reason: = .unlock)`, `goBack()` / `canGoBack` (a stack of snapshots taken before each manual apply; going back counts as manual), `setImage(_ url:, for index:)`, `clear(_ index:)`, `rename(_:to:)`. `ApplyReason` = `.manual`, `.lock`, `.unlock`, `.schedule`. The slot list and current slot are saved in `slots.json` next to `settings.json`; images are copied into `Slots/` under a new file name each time (macOS caches desktop pictures by URL).
 - `WallpaperService` (protocol `WallpaperSetting`, faked in tests): `snapshot() -> WallpaperSnapshot` (current image URL per display), `set(_ url:)` on all displays, `restore(_:)`, `onScreensChanged` (SlotStore re-applies the current slot when a display is added).
 - `SessionState` (`@MainActor @Observable`): `isLocked`, `lockedAt`, `lastManualChange: Date?`, `lastApply: AppliedChange?` (slot, reason, date), `history: [AppliedChange]` (newest first, at most 20, for the panel's Recent activity), and `scheduledSlot: ((Date) -> Int?)?`. Lock writes `isLocked`; SlotStore writes `lastApply` / `lastManualChange` / `history` through `record(_:)`; Schedule reads them and sets `scheduledSlot`, which Lock calls for "follow the schedule". Every change of `isLocked` posts `SessionState.lockDidChange`.
 - Unlock order: Lock runs its unlock action first, then sets `isLocked = false`. Schedule, on `lockDidChange` to unlocked, catches up only if Lock did not apply anything for this unlock (`lastApply` is not an `.unlock` after `lockedAt`) and a schedule boundary passed while locked.
 - `AppSettings`: Codable root `{ slots: SlotsSettings, lock: LockSettings, schedule: ScheduleSettings, general: GeneralSettings }`, saved as JSON at `~/Library/Application Support/WallSlot/settings.json`. Every settings struct decodes missing keys with defaults (`KeyedDecodingContainer.value(_:default:)`), so adding a field never breaks an existing file. Each feature's struct lives in its feature folder and is owned by that feature. `SlotsSettings` is empty since hotkeys were removed; an old `hotkeysEnabled` key is ignored.
 - `observeChanges { … }` (`Core/Observe.swift`) re-runs a closure when `@Observable` values it read change; `ActionMenuItem` (`App/StatusPanel.swift`) is a closure-based menu item for the right-click menu.
-- Text: `L("English text")` / `L("format", args…)` (`Core/Localization.swift`) looks the English text up in `Resources/<language>.lproj/Localizable.strings` through `Bundle.main`; `build-app.sh` copies the `.lproj` folders into the app and lists `en`, `ko` in `CFBundleLocalizations`. SwiftUI views never take a raw string literal (it would skip `L`); `LocalizationTests` checks that every key has a Korean entry and that the format specifiers match.
+- Text: `L("English text")` / `L("format", args…)` (`Core/Localization.swift`) looks the English text up, in the language `AppLanguage.shared` holds (`general.language`: system, English or Korean; switching redraws open views because they read the observable bundle), in `Resources/<language>.lproj/Localizable.strings` through `Bundle.main`; `build-app.sh` copies the `.lproj` folders into the app and lists `en`, `ko` in `CFBundleLocalizations`. SwiftUI views never take a raw string literal (it would skip `L`); `LocalizationTests` checks that every key has a Korean entry and that the format specifiers match.
 - Each feature exposes three things that `App/` already calls:
   - `XPanelSection(store:settings:)` (a SwiftUI section of the panel, built from `PanelSection` / `PanelRow`)
   - `XSettingsView(store:settings:)` (a SwiftUI tab)
@@ -112,7 +112,7 @@ WallSlot 1.0                        Quit WallSlot
 
 "Stop automatic changes" turns lock switching off and pauses the schedule (its rules stay); the same button ("Resume automatic changes") turns both back on.
 
-Settings window tabs: Slots, Lock, Schedule, General (launch at login via `SMAppService`, slot number in the menu bar, about).
+Settings window tabs: Slots (with a **Back** button: puts back the wallpaper from before the last slot you applied yourself; up to 20 steps, for this run only), Lock, Schedule, General (launch at login via `SMAppService`, slot number in the menu bar, language, about).
 
 ## Icons
 - Menu bar: a monochrome template image drawn in code (`MenuBarIcon.swift`), 18 pt: a rounded picture frame with a small mountain. Optional: show the current slot number next to it.
