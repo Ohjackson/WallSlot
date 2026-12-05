@@ -56,7 +56,7 @@ Sources/WallSlot/
   Features/
     Slots/              SlotsPanelSection.swift, SlotsSettingsView.swift, SlotsLogic.swift, SlotsSettings.swift,
                         SystemWallpapers.swift, SystemWallpaperPicker.swift
-    Lock/               LockPanelSection.swift, LockSettingsView.swift, LockWatcher.swift, LockSettings.swift
+    Lock/               LockPanelSection.swift, LockWatcher.swift, LockSettings.swift
     Schedule/           SchedulePanelSection.swift, ScheduleSettingsView.swift, ScheduleEngine.swift, ScheduleSettings.swift
 Tests/WallSlotTests/
   App/  Core/  Slots/  Lock/  Schedule/
@@ -70,7 +70,7 @@ README.md, LICENSE, .gitignore
 - `Slot`: `index` (1…9), `name`, `imageFileName` (inside the Slots folder), `isFilled`, `displayName` ("Slot N" when the name is blank).
 - `SlotStore` (`@MainActor @Observable`): the nine slots, `currentSlot`, `slot(_:)`, `imageURL(for:)`, `apply(_ index:, reason: ApplyReason) -> Bool`, `snapshot() -> WallpaperSnapshot` (tagged with the current slot), `restore(_ snapshot: WallpaperSnapshot)` (recorded as `.unlock`), `saveCurrentWallpaper()`, `setImage(_ url:, for index:)`, `clear(_ index:)`, `rename(_:to:)`. `ApplyReason` = `.manual`, `.lock`, `.unlock`, `.schedule`. The slot list and current slot are saved in `slots.json` next to `settings.json`; images are copied into `Slots/` under a new file name each time (macOS caches desktop pictures by URL).
 - `WallpaperService` (protocol `WallpaperSetting`, faked in tests): `snapshot() -> WallpaperSnapshot` (current image URL per display), `set(_ url:)` on all displays, `restore(_:)`, `onScreensChanged` (SlotStore re-applies the current slot when a display is added).
-- `SessionState` (`@MainActor @Observable`): `isLocked`, `lockedAt`, `lastManualChange: Date?`, `lastApply: AppliedChange?` (slot, reason, date), `history: [AppliedChange]` (newest first, at most 20, for the panel's Recent activity), and `scheduledSlot: ((Date) -> Int?)?`. Lock writes `isLocked`; SlotStore writes `lastApply` / `lastManualChange` / `history` through `record(_:)`; Schedule reads them and sets `scheduledSlot`, which Lock calls for "follow the schedule". Every change of `isLocked` posts `SessionState.lockDidChange`.
+- `SessionState` (`@MainActor @Observable`): `isLocked`, `lockedAt`, `lastManualChange: Date?`, `lastApply: AppliedChange?` (slot, reason, date), and `scheduledSlot: ((Date) -> Int?)?`. Lock writes `isLocked`; SlotStore writes `lastApply` / `lastManualChange` through `record(_:)`; Schedule reads them and sets `scheduledSlot`, which Lock calls for "follow the schedule". Every change of `isLocked` posts `SessionState.lockDidChange`.
 - Unlock order: Lock runs its unlock action first, then sets `isLocked = false`. Schedule, on `lockDidChange` to unlocked, catches up only if Lock did not apply anything for this unlock (`lastApply` is not an `.unlock` after `lockedAt`) and a schedule boundary passed while locked.
 - `AppSettings`: Codable root `{ slots: SlotsSettings, lock: LockSettings, schedule: ScheduleSettings, general: GeneralSettings }`, saved as JSON at `~/Library/Application Support/WallSlot/settings.json`. Every settings struct decodes missing keys with defaults (`KeyedDecodingContainer.value(_:default:)`), so adding a field never breaks an existing file. Each feature's struct lives in its feature folder and is owned by that feature. `SlotsSettings` is empty since hotkeys were removed; an old `hotkeysEnabled` key is ignored.
 - `observeChanges { … }` (`Core/Observe.swift`) re-runs a closure when `@Observable` values it read change; `ActionMenuItem` (`App/StatusPanel.swift`) is a closure-based menu item for the right-click menu.
@@ -94,26 +94,26 @@ Slots
  [7] [8] [9]
 ─────────────
 Lock
- Change on lock and unlock          (switch)
-   When locking                     (picker)
-   When unlocking                   (picker)
+ Change on lock and unlock      (i) (switch)
+   When locking                     (picker)      ┐ only while
+   When unlocking                   (picker)      ┘ the switch is on
 ─────────────
 Schedule
- Change on a schedule               (Off / Time rules / Rotation)
-   Pause schedule                   (switch)
+ Change on a schedule               (switch)
+ Rotation · today 18:30 → 4                       (next change, or "Off · …")
+   [ Time rules | Rotation ]                      ┐
+   Pause schedule                   (switch)      │ only while
+   Edit Rotation…                                 ┘ the switch is on
 ─────────────
-[Open Settings]   [Stop automatic changes]
-─────────────
-Recent activity
- 7:49 PM   Slot 3 · Mountain · schedule
- …         (up to 6)
-─────────────
-WallSlot 1.0                        Quit WallSlot
+WallSlot 1.0              Open Settings · Quit WallSlot
 ```
 
-"Stop automatic changes" turns lock switching off and pauses the schedule (its rules stay); the same button ("Resume automatic changes") turns both back on.
+The panel turns things on and off and picks between them; Settings is where pictures, time rules and the rotation list are made. Nothing is set in both places.
 
-Settings window tabs: Slots, Lock, Schedule, General (launch at login via `SMAppService`, slot number in the menu bar, language, about).
+- Lock: the switch opens the two pickers. The note that a slot applied when locking may not show on the lock screen itself sits behind the (i) icon as a hover tooltip. If unlocking is set to "Follow schedule" while the schedule is off, a gray line says it does nothing.
+- Schedule: the switch is `ScheduleSettings.isOn` (`mode != .off`). Turning it off saves the mode in `lastMode`, so turning it back on resumes the same one (time rules the first time). The segmented control sets `chosenMode`. "Edit Time Rules…" / "Edit Rotation…" opens Settings on the Schedule tab, at that editor.
+
+Settings window tabs: Slots, Schedule (edit time rules or the rotation list; a footer says what is in use and that on/off lives in the panel), General (launch at login via `SMAppService`, slot number in the menu bar, language, about). There is no Lock tab. `SettingsWindow.show(tab:)` opens a given tab.
 
 ## Icons
 - Menu bar: a monochrome template image drawn in code (`MenuBarIcon.swift`), 18 pt: a rounded picture frame with a small mountain. Optional: show the current slot number next to it.
@@ -142,7 +142,7 @@ Not verified:
 
 Web sources (no first-party documentation of this): Apple forum and community threads say that since Sonoma the lock screen always mirrors the desktop wallpaper and cannot be set separately (developer.apple.com/forums/thread/755776; discussions.apple.com threads on Sonoma/Sequoia lock screen wallpaper). No source covers changing the wallpaper *after* the lock started. Apple DTS has said there is no API for wallpaper internals (developer.apple.com/forums/thread/761394).
 
-Result in the app: the Lock tab carries a short note that a slot applied when locking always changes the desktop but may not show on the lock screen itself.
+Result in the app: the panel's lock row has an (i) tooltip that a slot applied when locking always changes the desktop but may not show on the lock screen itself.
 
 How to confirm (a person at the Mac):
 1. Fill two slots with very different images (e.g. slot 1 red, slot 2 blue). Apply slot 1.
