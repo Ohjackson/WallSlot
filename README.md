@@ -5,7 +5,7 @@
 <h1 align="center">WallSlot</h1>
 
 <p align="center">
-  Nine wallpaper slots in your Mac's menu bar. Switch with a click, when the screen locks, or on a schedule.
+  Nine wallpaper slots in your Mac's menu bar. Switch with a click or when the screen locks.
 </p>
 
 <p align="center">
@@ -17,19 +17,14 @@
 
 ## Why
 
-Changing the wallpaper on a Mac means opening System Settings, finding the picture again and clicking through it, every time. WallSlot keeps up to nine pictures one click away: a calm one for focus, a bright one for the afternoon, a plain one for screen sharing. It can also switch for you when the screen locks or at the times you pick. No Dock icon, no accounts, no network.
+Changing the wallpaper on a Mac means opening System Settings, finding the picture again and clicking through it, every time. WallSlot keeps up to nine pictures one click away: a calm one for focus, a bright one for the afternoon, a plain one for screen sharing. It can also switch for you when the screen locks. No Dock icon, no accounts, no network.
 
 ## Features
 
 - **Nine slots.** Each slot holds one picture (PNG, JPEG or HEIC) and an optional name. Pick your own file or one of the wallpapers that come with macOS (Sonoma, the Mac and iMac colors, solid colors). WallSlot keeps its own copy of the picture, so moving or deleting the original doesn't break the slot.
-- **One panel.** Click the menu bar icon for a panel with the slot in use, your saved slots as thumbnails (click one to apply it), and the lock and schedule switches. Turn a switch on and it opens up to show its options: what to do on lock and unlock, or time rules versus rotation with the next change.
+- **One panel.** Click the menu bar icon for a panel with the slot in use, your saved slots as thumbnails (click one to apply it), an **Add Wallpaper** button, and the lock switch. Turn the switch on and it opens up to show what to do on lock and unlock.
 - **Every display.** A slot is applied to all connected displays, and a display you connect later gets the current slot too.
-- **Lock and unlock.** On lock, apply a slot of your choice (or do nothing). On unlock, bring back the wallpaper from before the lock, apply a slot, or follow the schedule.
-- **Schedule.**
-  - *Time rules:* a list like `08:00 → 1`, `18:00 → 3`, optionally only on some weekdays.
-  - *Rotation:* every 5 to 720 minutes, go through a set of slots in order or shuffled.
-
-  A manual change pauses the schedule until its next step, and the panel has a **Pause schedule** switch. You write the rules and choose the rotation slots in **Settings → Schedule**; the panel's **Edit Time Rules…** / **Edit Rotation…** link opens it there. The schedule doesn't poll: it sets one timer for the next change and checks again after wake, unlock, and clock or time zone changes.
+- **Lock and unlock.** On lock, apply a slot of your choice (or do nothing). On unlock, bring back the wallpaper from before the lock, or apply a slot.
 - **Stays out of the way.** Lives in the menu bar and can show the current slot number next to its icon.
 - **English and Korean.** WallSlot follows your Mac's language, or the one you pick in **Settings → General**.
 - **Tiny.** One Swift package with AppKit and SwiftUI and nothing else.
@@ -64,22 +59,19 @@ To start WallSlot at login, open **Settings → General** and turn on **Launch a
 
 ## Usage
 
-1. Click the menu bar icon. With no slots saved yet, **Save Current Wallpaper** puts the wallpaper you have now into slot 1. Then choose **Open Settings**.
-2. In **Slots**, click **Choose…** under a slot and pick **From a File…**, **From Photos…** or **macOS Wallpapers…**. Give the slot a name if you like.
-3. Click a slot in the panel to apply it.
-4. To switch automatically, turn on **Change on lock and unlock** or **Change on a schedule** in the panel.
+1. Click the menu bar icon, then **Add Wallpaper**. Pick **Save Current Wallpaper** for the wallpaper you have now, or **From a File…**, **From Photos…** or **macOS Wallpapers…**. The picture goes into the first empty slot.
+2. Click a slot in the panel to apply it.
+3. To switch when the screen locks, turn on **Change on lock and unlock** in the panel.
+4. To rename, replace or clear a slot, choose **Open Settings**.
 
 Right-click the menu bar icon for **Settings…** (<kbd>⌘</kbd> <kbd>,</kbd>) and **Quit WallSlot** (<kbd>⌘</kbd> <kbd>Q</kbd>). The panel closes on <kbd>Esc</kbd> or a click outside it.
 
-Settings is where you make things; the panel is where you turn them on and off. It has three tabs:
+Settings has two tabs:
 
 | Tab | What it sets |
 | --- | --- |
 | **Slots** | The picture and name of each slot |
-| **Schedule** | The time rules and the rotation list (on/off and which one runs are in the panel) |
 | **General** | Launch at login, the slot number in the menu bar, the language |
-
-When several things want to change the wallpaper, the most direct one wins: a click, then lock and unlock, then the schedule. While the screen is locked the schedule waits, and catches up when you unlock.
 
 ## Known limits
 
@@ -107,7 +99,6 @@ swift test
 | `Sources/WallSlot/Core/` | Slots, wallpaper service, settings storage, shared session state, localization |
 | `Sources/WallSlot/Features/Slots/` | The slot grid in the panel, the Slots tab, the macOS wallpaper picker |
 | `Sources/WallSlot/Features/Lock/` | Lock and unlock watching and actions, the lock rows in the panel |
-| `Sources/WallSlot/Features/Schedule/` | Time rules, rotation and the timer |
 | `Resources/<language>.lproj/` | Translations; English is the source text, `ko.lproj` holds Korean |
 | `scripts/build-app.sh` | Builds the `.app` bundle; `--install` copies it to `/Applications` |
 | `scripts/make-dmg.sh` | Builds a drag-to-install `.dmg` for releases |
