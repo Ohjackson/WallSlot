@@ -12,6 +12,8 @@ final class FakeWallpaper: WallpaperSetting {
 
     func snapshot() -> WallpaperSnapshot { WallpaperSnapshot(images: images, slot: nil) }
 
+    func mainImageURL() -> URL? { displays.first.flatMap { images[$0] } }
+
     func set(_ url: URL) throws {
         setCount += 1
         for id in displays { images[id] = url }

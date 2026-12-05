@@ -90,6 +90,33 @@ final class SlotStore {
         session.record(AppliedChange(slot: slot, reason: reason, date: date))
     }
 
+    // MARK: Saving the wallpaper that is on now
+
+    enum SaveCurrentError: LocalizedError, Equatable {
+        case noEmptySlot, unreadable
+
+        var errorDescription: String? {
+            switch self {
+            case .noEmptySlot: L("Every slot is full. Clear one first.")
+            case .unreadable: L("macOS doesn't tell which picture is on now. This happens with moving wallpapers and pictures from Photos. Use Choose… to add one.")
+            }
+        }
+    }
+
+    /// Copies the picture on the main display into the first empty slot and makes it the current slot.
+    /// An unnamed slot gets the picture's file name. Returns the slot.
+    @discardableResult
+    func saveCurrentWallpaper() throws -> Int {
+        guard let index = slots.first(where: { !$0.isFilled })?.index else { throw SaveCurrentError.noEmptySlot }
+        guard let url = CurrentWallpaper.savableFile(wallpaper.mainImageURL()) else { throw SaveCurrentError.unreadable }
+        try setImage(url, for: index)
+        if slot(index)?.trimmedName.isEmpty == true {
+            rename(index, to: url.deletingPathExtension().lastPathComponent)
+        }
+        currentSlot = index
+        return index
+    }
+
     /// A display was connected: give it the current slot too.
     private func screensChanged() {
         guard let index = currentSlot, let url = imageURL(for: index) else { return }

@@ -1,10 +1,12 @@
 import SwiftUI
 
 /// The panel's slot grid: the saved slots only; click one to apply it.
-/// With nothing saved yet, it points to Settings.
+/// With nothing saved yet, it offers to save the wallpaper that is on now.
 struct SlotsPanelSection: View {
     let store: SlotStore
     let openSettings: () -> Void
+
+    @State private var errorMessage: String?
 
     private let columns = Array(repeating: GridItem(.fixed(ThumbnailGeometry.panelSize.width), spacing: 8), count: 3)
 
@@ -12,10 +14,20 @@ struct SlotsPanelSection: View {
         let tiles = SlotsPanelLogic.tiles(slots: store.slots, current: store.currentSlot)
         PanelSection(title: L("Slots")) {
             if tiles.isEmpty {
-                Text(L("No slots saved yet. Add pictures in Settings."))
+                Text(L("No slots saved yet. Save the wallpaper that's on now, or add pictures in Settings."))
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                Button(L("Save Current Wallpaper")) {
+                    errorMessage = SaveCurrentWallpaper.run(store)
+                }
+                .buttonStyle(PanelButtonStyle())
+                if let errorMessage {
+                    Text(errorMessage)
+                        .font(.system(size: 12))
+                        .foregroundStyle(.red)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             } else {
                 LazyVGrid(columns: columns, alignment: .leading, spacing: 10) {
                     ForEach(tiles) { tile in
@@ -25,6 +37,20 @@ struct SlotsPanelSection: View {
                     }
                 }
             }
+        }
+    }
+}
+
+/// The "Save Current Wallpaper" action shared by the panel and the Slots tab.
+@MainActor
+enum SaveCurrentWallpaper {
+    /// Saves the wallpaper on now into the first empty slot. Returns an error message, or nil on success.
+    static func run(_ store: SlotStore) -> String? {
+        do {
+            try store.saveCurrentWallpaper()
+            return nil
+        } catch {
+            return error.localizedDescription
         }
     }
 }

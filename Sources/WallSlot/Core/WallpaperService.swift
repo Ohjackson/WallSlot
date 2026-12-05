@@ -16,6 +16,8 @@ protocol WallpaperSetting: AnyObject {
     func set(_ url: URL) throws
     /// Sets each display back to its image in `snapshot`. Displays not in the snapshot are left alone.
     func restore(_ snapshot: WallpaperSnapshot) throws
+    /// The picture macOS reports for the main display, if any.
+    func mainImageURL() -> URL?
     /// Called after displays are added, removed or rearranged.
     var onScreensChanged: (@MainActor () -> Void)? { get set }
 }
@@ -42,6 +44,10 @@ final class WallpaperService: WallpaperSetting {
             }
         }
         return WallpaperSnapshot(images: images, slot: nil)
+    }
+
+    func mainImageURL() -> URL? {
+        (NSScreen.main ?? NSScreen.screens.first).flatMap { NSWorkspace.shared.desktopImageURL(for: $0) }
     }
 
     func set(_ url: URL) throws {

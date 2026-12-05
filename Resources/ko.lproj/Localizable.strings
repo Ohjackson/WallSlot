@@ -10,7 +10,11 @@
 
 /* 패널: 슬롯 */
 "Slots" = "슬롯";
-"No slots saved yet. Add pictures in Settings." = "아직 저장한 슬롯이 없어요. 설정에서 그림을 넣어요.";
+"No slots saved yet. Save the wallpaper that's on now, or add pictures in Settings." = "아직 저장한 슬롯이 없어요. 지금 배경을 저장하거나 설정에서 그림을 넣어요.";
+"No slots saved yet. Start with the wallpaper that's on now?" = "아직 저장한 슬롯이 없어요. 지금 배경부터 저장할까요?";
+"Save Current Wallpaper" = "지금 배경 저장하기";
+"Every slot is full. Clear one first." = "슬롯이 모두 찼어요. 하나를 먼저 비워 주세요.";
+"macOS doesn't tell which picture is on now. This happens with moving wallpapers and pictures from Photos. Use Choose… to add one." = "macOS가 지금 배경의 그림 파일을 알려 주지 않아요. 움직이는 배경이나 사진 앱 사진일 때 그래요. 「고르기…」로 넣어 주세요.";
 "Apply %@" = "%@ 적용";
 "%@, current" = "%@, 지금 적용됨";
 

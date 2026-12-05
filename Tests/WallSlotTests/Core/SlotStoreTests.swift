@@ -124,6 +124,33 @@ final class SlotStoreTests: XCTestCase {
         XCTAssertEqual(reloaded.currentSlot, 6)
     }
 
+    func testSaveCurrentWallpaperFillsTheFirstEmptySlot() throws {
+        let store = makeStore()
+        let picture = try makeImage(in: dir, name: "Mountain.png")
+        wallpaper.images = [1: picture]
+        XCTAssertEqual(try store.saveCurrentWallpaper(), 1)
+        XCTAssertTrue(store.slot(1)!.isFilled)
+        XCTAssertEqual(store.slot(1)?.name, "Mountain")
+        XCTAssertEqual(store.currentSlot, 1)
+        XCTAssertEqual(wallpaper.setCount, 0, "the wallpaper itself is not touched")
+        XCTAssertEqual(try store.saveCurrentWallpaper(), 2)
+    }
+
+    func testSaveCurrentWallpaperFailsWithoutAFile() throws {
+        let store = makeStore()
+        XCTAssertThrowsError(try store.saveCurrentWallpaper()) { XCTAssertEqual($0 as? SlotStore.SaveCurrentError, .unreadable) }
+        wallpaper.images = [1: URL(fileURLWithPath: "/System/Library/CoreServices/DefaultDesktop.heic")]
+        XCTAssertThrowsError(try store.saveCurrentWallpaper()) { XCTAssertEqual($0 as? SlotStore.SaveCurrentError, .unreadable) }
+        XCTAssertFalse(store.slots.contains(where: \.isFilled))
+    }
+
+    func testSaveCurrentWallpaperFailsWhenEverySlotIsFull() throws {
+        let store = makeStore()
+        for index in Slot.range { try store.setImage(try makeImage(in: dir, name: "\(index).png"), for: index) }
+        wallpaper.images = [1: try makeImage(in: dir, name: "x.png")]
+        XCTAssertThrowsError(try store.saveCurrentWallpaper()) { XCTAssertEqual($0 as? SlotStore.SaveCurrentError, .noEmptySlot) }
+    }
+
     func testDisplayName() {
         XCTAssertEqual(Slot(index: 2).displayName, "Slot 2")
         XCTAssertEqual(Slot(index: 2, name: "  Mountain ").displayName, "Mountain")

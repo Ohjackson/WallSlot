@@ -16,6 +16,19 @@ struct SlotsSettingsView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
+            if !store.slots.contains(where: \.isFilled) {
+                HStack {
+                    Text(L("No slots saved yet. Start with the wallpaper that's on now?"))
+                        .font(.callout)
+                    Spacer()
+                    Button(L("Save Current Wallpaper")) {
+                        errorMessage = SaveCurrentWallpaper.run(store)
+                    }
+                }
+                .padding(10)
+                .background(RoundedRectangle(cornerRadius: 8).fill(Color.accentColor.opacity(0.12)))
+            }
+
             LazyVGrid(columns: columns, spacing: 6) {
                 ForEach(store.slots) { slot in
                     SlotTile(
