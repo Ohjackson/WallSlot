@@ -61,7 +61,7 @@ struct PanelDivider: View {
     }
 }
 
-/// Rounded gray button, like the panel's bottom actions.
+/// Rounded gray button for a section's main action.
 struct PanelButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label

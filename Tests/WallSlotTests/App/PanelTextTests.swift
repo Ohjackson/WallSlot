@@ -21,28 +21,4 @@ final class PanelTextTests: XCTestCase {
             "Time rules · today 18:00 → 3 · Lock switching off"
         )
     }
-
-    func testAutomationSwitch() {
-        var settings = AppSettings()
-        XCTAssertFalse(PanelText.automationIsOn(settings), "nothing configured")
-
-        settings.lock.onLock = .slot(2)
-        XCTAssertTrue(PanelText.automationIsOn(settings))
-        settings.lock.onLock = .none
-        settings.schedule.mode = .rotation
-        XCTAssertTrue(PanelText.automationIsOn(settings))
-
-        settings.lock.onUnlock = .restore
-        let off = PanelText.settingAutomation(settings, on: false)
-        XCTAssertFalse(PanelText.automationIsOn(off))
-        XCTAssertFalse(off.lock.enabled)
-        XCTAssertTrue(off.schedule.paused)
-        XCTAssertEqual(off.schedule.mode, .rotation, "turning off keeps the chosen mode")
-        XCTAssertEqual(off.lock.onUnlock, .restore, "and the lock actions")
-
-        let on = PanelText.settingAutomation(off, on: true)
-        XCTAssertTrue(PanelText.automationIsOn(on))
-        XCTAssertTrue(on.lock.enabled)
-        XCTAssertFalse(on.schedule.paused)
-    }
 }

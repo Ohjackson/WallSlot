@@ -2,7 +2,7 @@ import AppKit
 import SwiftUI
 
 /// The panel that opens from the menu bar icon: what is applied now, the slots, lock and schedule switches,
-/// and two actions.
+/// and a footer with Settings and Quit.
 struct StatusPanelView: View {
     let store: SlotStore
     @Bindable var settings: SettingsStore
@@ -18,8 +18,6 @@ struct StatusPanelView: View {
             LockPanelSection(store: store, settings: settings)
             PanelDivider()
             SchedulePanelSection(store: store, settings: settings)
-            PanelDivider()
-            actions
             PanelDivider()
             footer
         }
@@ -84,31 +82,15 @@ struct StatusPanelView: View {
         return ScheduleLogic.statusText(settings: schedule, plan: plan, now: date, calendar: calendar)
     }
 
-    // MARK: Actions
-
-    private var automationIsOn: Bool {
-        PanelText.automationIsOn(settings.settings)
-    }
-
-    private var actions: some View {
-        HStack {
-            Button(L("Open Settings"), action: openSettings)
-            Spacer()
-            Button(automationIsOn ? L("Stop automatic changes") : L("Resume automatic changes")) {
-                settings.settings = PanelText.settingAutomation(settings.settings, on: !automationIsOn)
-            }
-        }
-        .buttonStyle(PanelButtonStyle())
-        .padding(.horizontal, PanelMetrics.padding)
-        .padding(.vertical, 12)
-    }
-
     // MARK: Footer
 
     private var footer: some View {
         HStack {
             Text(PanelText.versionLine)
             Spacer()
+            Button(L("Open Settings"), action: openSettings)
+                .buttonStyle(.plain)
+            Text(verbatim: "·")
             Button(L("Quit WallSlot"), action: quit)
                 .buttonStyle(.plain)
         }
@@ -132,21 +114,6 @@ enum PanelText {
         let scheduleText = schedule.mode == .off ? L("Schedule off") : scheduleStatus
         let lockText = lockEnabled ? L("Lock switching on") : L("Lock switching off")
         return "\(scheduleText) · \(lockText)"
-    }
-
-    /// True when lock / unlock switching or the schedule can still change the wallpaper by itself.
-    static func automationIsOn(_ settings: AppSettings) -> Bool {
-        let lock = settings.lock.enabled && (settings.lock.onLock != .none || settings.lock.onUnlock != .none)
-        let schedule = settings.schedule.mode != .off && !settings.schedule.paused
-        return lock || schedule
-    }
-
-    /// Turns lock switching and the schedule off (pausing the schedule, so its rules stay) or back on.
-    static func settingAutomation(_ settings: AppSettings, on: Bool) -> AppSettings {
-        var settings = settings
-        settings.lock.enabled = on
-        settings.schedule.paused = !on
-        return settings
     }
 
     static var versionLine: String {
