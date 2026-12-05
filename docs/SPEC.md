@@ -49,7 +49,7 @@ Sources/WallSlot/
   App/                  main.swift, AppDelegate.swift, StatusMenu.swift, SettingsWindow.swift,
                         GeneralSettingsView.swift, MenuBarIcon.swift
   Core/                 Slot.swift, SlotStore.swift, WallpaperService.swift, AppSettings.swift,
-                        SettingsStore.swift, SessionState.swift
+                        SettingsStore.swift, SessionState.swift, Observe.swift
   Features/
     Slots/              SlotsMenuSection.swift, SlotsSettingsView.swift, HotKeyCenter.swift, SlotsSettings.swift
     Lock/               LockMenuSection.swift, LockSettingsView.swift, LockWatcher.swift, LockSettings.swift
@@ -63,15 +63,17 @@ README.md, LICENSE, .gitignore
 ```
 
 ### Core contracts (owned by the foundation step; features do not edit `Core/` or `App/`)
-- `Slot`: `index` (1…9), `name`, `imageFileName` (inside the Slots folder), `isFilled`.
-- `SlotStore` (`@MainActor @Observable`): the nine slots, `currentSlot`, `apply(_ index:, reason: ApplyReason)`, `restore(_ snapshot: WallpaperSnapshot)`, `setImage(_ url:, for index:)`, `clear(_ index:)`, `rename`. `ApplyReason` = `.manual`, `.lock`, `.unlock`, `.schedule`.
-- `WallpaperService`: `snapshot() -> WallpaperSnapshot` (current image URL per display), `set(_ url:)` on all displays, display-added handling.
-- `SessionState` (`@MainActor @Observable`): `isLocked`, `lastManualChange: Date?`. Written by Lock and SlotStore, read by Schedule.
-- `AppSettings`: Codable root `{ slots: SlotsSettings, lock: LockSettings, schedule: ScheduleSettings, general: GeneralSettings }`, saved as JSON at `~/Library/Application Support/WallSlot/settings.json`. Every settings struct decodes missing keys with defaults, so adding a field never breaks an existing file. Each feature's struct lives in its feature folder and is owned by that feature.
+- `Slot`: `index` (1…9), `name`, `imageFileName` (inside the Slots folder), `isFilled`, `displayName` ("Slot N" when the name is blank).
+- `SlotStore` (`@MainActor @Observable`): the nine slots, `currentSlot`, `slot(_:)`, `imageURL(for:)`, `apply(_ index:, reason: ApplyReason) -> Bool`, `snapshot() -> WallpaperSnapshot` (tagged with the current slot), `restore(_ snapshot: WallpaperSnapshot)` (recorded as `.unlock`), `setImage(_ url:, for index:)`, `clear(_ index:)`, `rename(_:to:)`. `ApplyReason` = `.manual`, `.lock`, `.unlock`, `.schedule`. The slot list and current slot are saved in `slots.json` next to `settings.json`; images are copied into `Slots/` under a new file name each time (macOS caches desktop pictures by URL).
+- `WallpaperService` (protocol `WallpaperSetting`, faked in tests): `snapshot() -> WallpaperSnapshot` (current image URL per display), `set(_ url:)` on all displays, `restore(_:)`, `onScreensChanged` (SlotStore re-applies the current slot when a display is added).
+- `SessionState` (`@MainActor @Observable`): `isLocked`, `lockedAt`, `lastManualChange: Date?`, `lastApply: AppliedChange?` (slot, reason, date), and `scheduledSlot: ((Date) -> Int?)?`. Lock writes `isLocked`; SlotStore writes `lastApply` / `lastManualChange`; Schedule reads them and sets `scheduledSlot`, which Lock calls for "follow the schedule". Every change of `isLocked` posts `SessionState.lockDidChange`.
+- Unlock order: Lock runs its unlock action first, then sets `isLocked = false`. Schedule, on `lockDidChange` to unlocked, catches up only if Lock did not apply anything for this unlock (`lastApply` is not an `.unlock` after `lockedAt`) and a schedule boundary passed while locked.
+- `AppSettings`: Codable root `{ slots: SlotsSettings, lock: LockSettings, schedule: ScheduleSettings, general: GeneralSettings }`, saved as JSON at `~/Library/Application Support/WallSlot/settings.json`. Every settings struct decodes missing keys with defaults (`KeyedDecodingContainer.value(_:default:)`), so adding a field never breaks an existing file. Each feature's struct lives in its feature folder and is owned by that feature. `SlotsSettings.hotkeysEnabled` exists from the start because the General tab toggles it.
+- `observeChanges { … }` (`Core/Observe.swift`) re-runs a closure when `@Observable` values it read change; `ActionMenuItem` (`App/StatusMenu.swift`) is a closure-based menu item for feature menu sections.
 - Each feature exposes three things that `App/` already calls:
-  - `XMenuSection.items(store:settings:) -> [NSMenuItem]`
-  - `XSettingsView` (a SwiftUI tab)
-  - a `start(...)` entry point called once from `AppDelegate` (`HotKeyCenter.start`, `LockWatcher.start`, `ScheduleEngine.start`)
+  - `XMenuSection.items(store:settings:) -> [NSMenuItem]`, rebuilt every time the menu opens
+  - `XSettingsView(store:settings:)` (a SwiftUI tab)
+  - a `start(store:settings:session:)` entry point called once from `AppDelegate` (`HotKeyCenter.start`, `LockWatcher.start`, `ScheduleEngine.start`)
 
 ## Menu
 
