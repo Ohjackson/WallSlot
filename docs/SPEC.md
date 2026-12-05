@@ -21,7 +21,7 @@ A menu bar app for macOS that switches the desktop wallpaper from up to nine sav
 ### 2. Lock / unlock (v1)
 - On lock: do nothing, or apply slot N.
 - On unlock: do nothing, restore the wallpaper from before the lock, apply slot N, or follow the schedule (apply what the schedule says for now).
-- Events: `com.apple.screenIsLocked` / `com.apple.screenIsUnlocked` distributed notifications; `NSWorkspace` session and sleep/wake notifications as a fallback.
+- Events: `com.apple.screenIsLocked` / `com.apple.screenIsUnlocked` distributed notifications; `NSWorkspace` session resign / become active (fast user switching) as a fallback. Sleep / wake is not used: sleeping does not always lock, and a lock after sleep still posts `screenIsLocked`.
 - While locked, the schedule does not change the wallpaper; it catches up on unlock.
 
 ### 3. Schedule (v1)
@@ -29,7 +29,7 @@ A menu bar app for macOS that switches the desktop wallpaper from up to nine sav
 - Time rules: a list of `HH:mm → slot N`, optionally limited to weekdays. The rule whose time is the latest one not after now is active.
 - Rotation: every N minutes (5…720), go through a chosen set of slots in order or shuffled.
 - One timer armed for the next boundary (no per-minute polling). Re-evaluated on launch, wake, unlock, system clock change and time zone change.
-- A manual slot change pauses the schedule until its next boundary. The menu has a "Pause schedule" toggle.
+- A manual slot change, or a slot applied on lock / unlock, pauses the schedule until its next boundary. The menu has a "Pause schedule" toggle.
 
 ### 4. Weather (later, beta)
 Not in v1. Planned shape: a Beta toggle; weather from Open-Meteo (no API key) for a city the user types or the current location; map conditions (clear, cloudy, rain, snow, night) to slots; re-check every 30 minutes. WeatherKit is avoided because it needs a paid developer entitlement, which open-source builds can't share.
