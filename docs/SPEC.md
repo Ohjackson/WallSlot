@@ -16,7 +16,8 @@ A menu bar app for macOS that switches the desktop wallpaper from up to nine sav
 - Nine slots. Each slot holds one image (PNG, JPEG, HEIC), an optional name, and is either filled or empty.
 - Choosing an image copies it into `~/Library/Application Support/WallSlot/Slots/`, so moving or deleting the original does not break the slot.
 - A slot's picture comes from a file (open panel or drag and drop), from the Photos library (`PhotosPicker`; PNG, JPEG and HEIC are kept, other formats are converted to JPEG by `PhotoImport`), or from the wallpapers that ship with macOS (`SystemWallpapers`): the `.heic` pictures in `/System/Library/Desktop Pictures` and its `.wallpapers/<name>/` folders, and `Solid Colors/*.png`, in the order of `.orderedPictures.plist`, previewed from `.thumbnails/`. `.madesktop` entries are left out: they point to pictures macOS downloads on demand. Picking one names an unnamed slot after the wallpaper.
-- The panel shows all nine slots as a 3×3 grid of thumbnails with their number and name; clicking a filled one applies it, clicking an empty one opens Settings. The current slot is marked.
+- The panel shows only the saved (filled) slots, three per row, as thumbnails with their number and name; clicking one applies it. The current slot is marked. Empty slots are filled in Settings.
+- With no slot saved yet, the panel and the Slots tab offer **Save Current Wallpaper**: it copies the picture macOS reports for the main display into the first empty slot, names it after the file and makes it current, without changing the wallpaper. macOS 27 reports a stand-in (`/System/Library/CoreServices/DefaultDesktop.heic`, a link into `/System/Library/Wallpapers/`) for moving wallpapers, pictures from Photos and other non-file wallpapers; `CurrentWallpaper` refuses those and the app explains why instead of saving the wrong picture.
 - No global hotkeys (removed after v1).
 - Applying sets the image on every connected display. When a display is connected later, the current slot is applied to it too.
 
@@ -67,7 +68,7 @@ README.md, LICENSE, .gitignore
 
 ### Core contracts (owned by the foundation step; features do not edit `Core/` or `App/`)
 - `Slot`: `index` (1…9), `name`, `imageFileName` (inside the Slots folder), `isFilled`, `displayName` ("Slot N" when the name is blank).
-- `SlotStore` (`@MainActor @Observable`): the nine slots, `currentSlot`, `slot(_:)`, `imageURL(for:)`, `apply(_ index:, reason: ApplyReason) -> Bool`, `snapshot() -> WallpaperSnapshot` (tagged with the current slot), `restore(_ snapshot:, reason: = .unlock)`, `goBack()` / `canGoBack` (a stack of snapshots taken before each manual apply; going back counts as manual), `setImage(_ url:, for index:)`, `clear(_ index:)`, `rename(_:to:)`. `ApplyReason` = `.manual`, `.lock`, `.unlock`, `.schedule`. The slot list and current slot are saved in `slots.json` next to `settings.json`; images are copied into `Slots/` under a new file name each time (macOS caches desktop pictures by URL).
+- `SlotStore` (`@MainActor @Observable`): the nine slots, `currentSlot`, `slot(_:)`, `imageURL(for:)`, `apply(_ index:, reason: ApplyReason) -> Bool`, `snapshot() -> WallpaperSnapshot` (tagged with the current slot), `restore(_ snapshot: WallpaperSnapshot)` (recorded as `.unlock`), `saveCurrentWallpaper()`, `setImage(_ url:, for index:)`, `clear(_ index:)`, `rename(_:to:)`. `ApplyReason` = `.manual`, `.lock`, `.unlock`, `.schedule`. The slot list and current slot are saved in `slots.json` next to `settings.json`; images are copied into `Slots/` under a new file name each time (macOS caches desktop pictures by URL).
 - `WallpaperService` (protocol `WallpaperSetting`, faked in tests): `snapshot() -> WallpaperSnapshot` (current image URL per display), `set(_ url:)` on all displays, `restore(_:)`, `onScreensChanged` (SlotStore re-applies the current slot when a display is added).
 - `SessionState` (`@MainActor @Observable`): `isLocked`, `lockedAt`, `lastManualChange: Date?`, `lastApply: AppliedChange?` (slot, reason, date), `history: [AppliedChange]` (newest first, at most 20, for the panel's Recent activity), and `scheduledSlot: ((Date) -> Int?)?`. Lock writes `isLocked`; SlotStore writes `lastApply` / `lastManualChange` / `history` through `record(_:)`; Schedule reads them and sets `scheduledSlot`, which Lock calls for "follow the schedule". Every change of `isLocked` posts `SessionState.lockDidChange`.
 - Unlock order: Lock runs its unlock action first, then sets `isLocked = false`. Schedule, on `lockDidChange` to unlocked, catches up only if Lock did not apply anything for this unlock (`lastApply` is not an `.unlock` after `lockedAt`) and a schedule boundary passed while locked.
@@ -89,7 +90,7 @@ A click on the menu bar icon opens a rounded, blurred panel under it (360 pt wid
 ─────────────
 Slots
  [1] [2] [3]
- [4] [5] [6]      3×3 thumbnails; click to apply
+ [4] [5] [6]      saved slots only; click to apply
  [7] [8] [9]
 ─────────────
 Lock
@@ -112,7 +113,7 @@ WallSlot 1.0                        Quit WallSlot
 
 "Stop automatic changes" turns lock switching off and pauses the schedule (its rules stay); the same button ("Resume automatic changes") turns both back on.
 
-Settings window tabs: Slots (with a **Back** button: puts back the wallpaper from before the last slot you applied yourself; up to 20 steps, for this run only), Lock, Schedule, General (launch at login via `SMAppService`, slot number in the menu bar, language, about).
+Settings window tabs: Slots, Lock, Schedule, General (launch at login via `SMAppService`, slot number in the menu bar, language, about).
 
 ## Icons
 - Menu bar: a monochrome template image drawn in code (`MenuBarIcon.swift`), 18 pt: a rounded picture frame with a small mountain. Optional: show the current slot number next to it.
