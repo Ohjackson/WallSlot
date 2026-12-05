@@ -19,9 +19,10 @@ func polygon(_ points: [(CGFloat, CGFloat)]) -> NSBezierPath {
     return path
 }
 
-/// Drawn on a 1024pt canvas (macOS icon grid: 824pt body, 100pt margin for the shadow).
+/// Drawn on a 1024pt canvas (macOS icon grid: 824pt body, 100pt margin for the shadow),
+/// in the same frame as Quotepad's and Shotpad's icons: a colored body with a cream card on it.
 func drawIcon() {
-    // Body: deep night-blue gradient with the standard drop shadow.
+    // Body: violet with the standard drop shadow.
     let body = roundedRect(100, 100, 824, 824, 185)
     NSGraphicsContext.saveGraphicsState()
     let shadow = NSShadow()
@@ -29,43 +30,51 @@ func drawIcon() {
     shadow.shadowBlurRadius = 28
     shadow.shadowOffset = NSSize(width: 0, height: -12)
     shadow.set()
-    color(0x23264A).setFill()
+    color(0x6C5CE7).setFill()
     body.fill()
     NSGraphicsContext.restoreGraphicsState()
-    NSGradient(starting: color(0x2E3363), ending: color(0x171933))!.draw(in: body, angle: -90)
+    NSGradient(starting: color(0x7E70EE), ending: color(0x5A4AD6))!.draw(in: body, angle: -90)
 
-    // Nine slots: one landscape seen through a 3×3 grid of tiles.
-    let tile: CGFloat = 200, gap: CGFloat = 24, origin: CGFloat = 188
-    let tiles = NSBezierPath()
-    for row in 0..<3 {
-        for column in 0..<3 {
-            tiles.append(roundedRect(origin + CGFloat(column) * (tile + gap), origin + CGFloat(row) * (tile + gap), tile, tile, 44))
-        }
-    }
+    // Card with nine slots, 3×3.
+    let card = NSRect(x: 262, y: 262, width: 500, height: 500)
     NSGraphicsContext.saveGraphicsState()
-    tiles.addClip()
-    let scene = NSRect(x: origin, y: origin, width: 3 * tile + 2 * gap, height: 3 * tile + 2 * gap)
-    NSGradient(colors: [color(0xFFD2A0), color(0xF79FB4), color(0x8F8EF2), color(0x4560DA)],
-               atLocations: [0.25, 0.45, 0.72, 1], colorSpace: .sRGB)!.draw(in: scene, angle: 90)
-    // Sun with a soft glow, inside the top-right tile.
-    color(0xFFF3D6, 0.3).setFill()
-    NSBezierPath(ovalIn: NSRect(x: 666, y: 646, width: 132, height: 132)).fill()
-    color(0xFFF6E0).setFill()
-    NSBezierPath(ovalIn: NSRect(x: 688, y: 668, width: 88, height: 88)).fill()
-    // Mountains, back to front.
-    color(0xA48BE3).setFill()
-    polygon([(188, 430), (290, 500), (370, 465), (512, 575), (650, 470), (730, 520), (836, 440), (836, 188), (188, 188)]).fill()
-    color(0x6449C2).setFill()
-    polygon([(188, 360), (300, 450), (420, 380), (530, 455), (680, 340), (836, 390), (836, 188), (188, 188)]).fill()
-    color(0x2B1F6B).setFill()
-    polygon([(188, 260), (400, 310), (620, 245), (836, 300), (836, 188), (188, 188)]).fill()
+    let cardShadow = NSShadow()
+    cardShadow.shadowColor = color(0x2A1F7A, 0.32)
+    cardShadow.shadowBlurRadius = 20
+    cardShadow.shadowOffset = NSSize(width: 0, height: -8)
+    cardShadow.set()
+    color(0xFDFCF8).setFill()
+    roundedRect(card.minX, card.minY, card.width, card.height, 40).fill()
     NSGraphicsContext.restoreGraphicsState()
 
-    // The current slot: a white ring around the center tile.
-    let ring = roundedRect(origin + tile + gap - 9, origin + tile + gap - 9, tile + 18, tile + 18, 52)
-    ring.lineWidth = 12
-    color(0xFFFFFF).setStroke()
-    ring.stroke()
+    let padding: CGFloat = 44, gap: CGFloat = 24
+    let cell = (card.width - padding * 2 - gap * 2) / 3
+    func cellRect(_ column: Int, _ row: Int) -> NSRect {
+        NSRect(x: card.minX + padding + CGFloat(column) * (cell + gap),
+               y: card.minY + padding + CGFloat(row) * (cell + gap), width: cell, height: cell)
+    }
+    color(0xDCD6C8).setFill()
+    for column in 0..<3 {
+        for row in 0..<3 where !(column == 1 && row == 1) {
+            let rect = cellRect(column, row)
+            roundedRect(rect.minX, rect.minY, rect.width, rect.height, 18).fill()
+        }
+    }
+
+    // The slot in use: a dark tile with a violet mountain and a small sun.
+    let current = cellRect(1, 1)
+    let tile = roundedRect(current.minX, current.minY, current.width, current.height, 18)
+    color(0x2A2640).setFill()
+    tile.fill()
+    NSGraphicsContext.saveGraphicsState()
+    tile.addClip()
+    let x = current.minX, y = current.minY, w = current.width
+    color(0xFDFCF8).setFill()
+    NSBezierPath(ovalIn: NSRect(x: x + w * 0.60, y: y + w * 0.58, width: w * 0.20, height: w * 0.20)).fill()
+    color(0x8B7CF6).setFill()
+    polygon([(x, y), (x, y + w * 0.28), (x + w * 0.36, y + w * 0.62), (x + w * 0.58, y + w * 0.40),
+             (x + w * 0.72, y + w * 0.50), (x + w, y + w * 0.24), (x + w, y)]).fill()
+    NSGraphicsContext.restoreGraphicsState()
 }
 
 func png(size: Int) -> Data {
