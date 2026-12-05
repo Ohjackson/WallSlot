@@ -52,15 +52,6 @@ final class SlotStoreTests: XCTestCase {
         XCTAssertEqual(wallpaper.images[1], store.imageURL(for: 3))
         XCTAssertEqual(session.lastApply?.slot, 3)
         XCTAssertEqual(session.lastApply?.reason, .manual)
-        XCTAssertNotNil(session.lastManualChange)
-    }
-
-    func testScheduleApplyIsNotManual() throws {
-        let store = makeStore()
-        try store.setImage(try makeImage(in: dir), for: 3)
-        store.apply(3, reason: .schedule)
-        XCTAssertEqual(session.lastApply?.reason, .schedule)
-        XCTAssertNil(session.lastManualChange)
     }
 
     func testApplyingEmptySlotDoesNothing() {

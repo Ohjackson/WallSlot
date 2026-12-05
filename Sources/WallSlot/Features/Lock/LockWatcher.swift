@@ -50,16 +50,14 @@ final class LockController {
     private let store: SlotStore
     private let settings: SettingsStore
     private let session: SessionState
-    private let now: () -> Date
 
     /// The wallpaper from just before the current lock, for "Restore previous wallpaper".
     private(set) var snapshot: WallpaperSnapshot?
 
-    init(store: SlotStore, settings: SettingsStore, session: SessionState, now: @escaping () -> Date = Date.init) {
+    init(store: SlotStore, settings: SettingsStore, session: SessionState) {
         self.store = store
         self.settings = settings
         self.session = session
-        self.now = now
     }
 
     /// Takes a snapshot, applies the lock slot (if any), then marks the session locked.
@@ -77,15 +75,13 @@ final class LockController {
         session.isLocked = true
     }
 
-    /// Runs the unlock action first, then marks the session unlocked (Schedule relies on this order).
+    /// Runs the unlock action, then marks the session unlocked.
     func screenUnlocked() {
-        let date = now()
         let step = LockDecision.onUnlock(
             settings: settings.settings.lock,
             isLocked: session.isLocked,
             hasSnapshot: snapshot != nil,
-            isFilled: isFilled,
-            scheduledSlot: { [session] in session.scheduledSlot?(date) }
+            isFilled: isFilled
         )
         guard case .handle(let change) = step else { return }
         switch change {

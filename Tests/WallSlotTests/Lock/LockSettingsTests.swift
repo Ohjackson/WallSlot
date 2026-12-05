@@ -27,11 +27,16 @@ final class LockSettingsTests: XCTestCase {
 
     func testReadsEveryOption() throws {
         XCTAssertEqual(
-            try decode(#"{ "lock": { "enabled": false, "onLock": "slot:3", "onUnlock": "schedule" } }"#),
-            LockSettings(enabled: false, onLock: .slot(3), onUnlock: .followSchedule)
+            try decode(#"{ "lock": { "enabled": false, "onLock": "slot:3", "onUnlock": "restore" } }"#),
+            LockSettings(enabled: false, onLock: .slot(3), onUnlock: .restore)
         )
         XCTAssertEqual(try decode(#"{ "lock": { "onUnlock": "slot:9" } }"#).onUnlock, .slot(9))
         XCTAssertEqual(try decode(#"{ "lock": { "onUnlock": "none" } }"#).onUnlock, .none)
+    }
+
+    func testOldFollowScheduleFallsBackToNothing() throws {
+        let settings = try decode(#"{ "lock": { "onLock": "slot:2", "onUnlock": "schedule" } }"#)
+        XCTAssertEqual(settings, LockSettings(onLock: .slot(2), onUnlock: .none))
     }
 
     func testUnknownOrBadValuesFallBack() throws {
@@ -51,7 +56,7 @@ final class LockSettingsTests: XCTestCase {
             LockSettings(),
             LockSettings(enabled: false, onLock: .slot(1), onUnlock: .restore),
             LockSettings(onLock: .slot(9), onUnlock: .slot(4)),
-            LockSettings(onLock: .none, onUnlock: .followSchedule),
+            LockSettings(onLock: .none, onUnlock: .none),
         ]
         for settings in cases {
             var root = AppSettings()
@@ -62,10 +67,10 @@ final class LockSettingsTests: XCTestCase {
     }
 
     func testSavedTokens() throws {
-        let data = try JSONEncoder().encode(LockSettings(enabled: true, onLock: .slot(2), onUnlock: .followSchedule))
+        let data = try JSONEncoder().encode(LockSettings(enabled: true, onLock: .slot(2), onUnlock: .restore))
         let object = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
         XCTAssertEqual(object["onLock"] as? String, "slot:2")
-        XCTAssertEqual(object["onUnlock"] as? String, "schedule")
+        XCTAssertEqual(object["onUnlock"] as? String, "restore")
         XCTAssertEqual(object["enabled"] as? Bool, true)
     }
 }

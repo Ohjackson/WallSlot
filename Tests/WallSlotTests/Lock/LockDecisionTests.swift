@@ -12,13 +12,9 @@ final class LockDecisionTests: XCTestCase {
     private func onUnlock(
         _ settings: LockSettings,
         isLocked: Bool = true,
-        hasSnapshot: Bool = true,
-        scheduled: Int? = nil
+        hasSnapshot: Bool = true
     ) -> LockStep {
-        LockDecision.onUnlock(
-            settings: settings, isLocked: isLocked, hasSnapshot: hasSnapshot, isFilled: isFilled,
-            scheduledSlot: { scheduled }
-        )
+        LockDecision.onUnlock(settings: settings, isLocked: isLocked, hasSnapshot: hasSnapshot, isFilled: isFilled)
     }
 
     // MARK: Lock
@@ -65,40 +61,9 @@ final class LockDecisionTests: XCTestCase {
         XCTAssertEqual(onUnlock(LockSettings(onUnlock: .slot(9))), .handle(change: nil))
     }
 
-    func testUnlockFollowsSchedule() {
-        XCTAssertEqual(onUnlock(LockSettings(onUnlock: .followSchedule), scheduled: 1), .handle(change: .slot(1)))
-    }
-
-    func testUnlockFollowScheduleWithNoAnswerChangesNothing() {
-        XCTAssertEqual(onUnlock(LockSettings(onUnlock: .followSchedule), scheduled: nil), .handle(change: nil))
-    }
-
-    func testUnlockFollowScheduleToEmptySlotChangesNothing() {
-        XCTAssertEqual(onUnlock(LockSettings(onUnlock: .followSchedule), scheduled: 4), .handle(change: nil))
-    }
-
-    func testScheduleIsOnlyAskedForFollowSchedule() {
-        var calls = 0
-        let settingsList = [
-            LockSettings(onUnlock: .slot(1)),
-            LockSettings(enabled: false, onUnlock: .followSchedule),
-            LockSettings(onUnlock: .followSchedule),
-        ]
-        for settings in settingsList {
-            _ = LockDecision.onUnlock(
-                settings: settings, isLocked: true, hasSnapshot: true, isFilled: isFilled,
-                scheduledSlot: {
-                    calls += 1
-                    return 2
-                }
-            )
-        }
-        XCTAssertEqual(calls, 1)
-    }
-
     func testUnlockWhenDisabledStillHandlesButChangesNothing() {
-        for action in [UnlockAction.restore, .slot(1), .followSchedule] {
-            XCTAssertEqual(onUnlock(LockSettings(enabled: false, onUnlock: action), scheduled: 1), .handle(change: nil))
+        for action in [UnlockAction.restore, .slot(1)] {
+            XCTAssertEqual(onUnlock(LockSettings(enabled: false, onUnlock: action)), .handle(change: nil))
         }
     }
 

@@ -37,7 +37,7 @@ struct Slot: Codable, Equatable, Identifiable, Sendable {
     }
 }
 
-/// Why a wallpaper change happened. Priority when they compete: manual > lock / unlock > schedule.
+/// Why a wallpaper change happened.
 enum ApplyReason: String, Codable, Sendable {
-    case manual, lock, unlock, schedule
+    case manual, lock, unlock
 }

@@ -10,38 +10,18 @@ struct AppliedChange: Equatable, Sendable {
 
 /// Runtime state shared between features. Not saved.
 /// - Lock writes `isLocked`.
-/// - `SlotStore` writes `lastApply` and `lastManualChange`.
-/// - Schedule reads all of them and provides `scheduledSlot`, which Lock calls for "follow the schedule" on unlock.
+/// - `SlotStore` writes `lastApply`.
 @MainActor @Observable
 final class SessionState {
-    static let lockDidChange = Notification.Name("WallSlot.lockDidChange")
+    /// True while the screen is locked.
+    var isLocked = false
 
-    /// True while the screen is locked. Posts `lockDidChange` (object: self) after every change,
-    /// so set it after the lock / unlock action has been applied.
-    var isLocked = false {
-        didSet {
-            if isLocked != oldValue {
-                if isLocked { lockedAt = Date() }
-                NotificationCenter.default.post(name: Self.lockDidChange, object: self)
-            }
-        }
-    }
-
-    /// When the current (or last) lock started.
-    private(set) var lockedAt: Date?
-
-    var lastManualChange: Date?
     var lastApply: AppliedChange?
 
-    /// Records a change as `lastApply` (and `lastManualChange` when the user picked it).
+    /// Records a change as `lastApply`.
     func record(_ change: AppliedChange) {
         lastApply = change
-        if change.reason == .manual { lastManualChange = change.date }
     }
-
-    /// The slot the schedule wants for a given moment, or nil when the schedule is off or has no answer.
-    /// Set by `ScheduleEngine.start`.
-    @ObservationIgnored var scheduledSlot: (@MainActor (Date) -> Int?)?
 
     init() {}
 }

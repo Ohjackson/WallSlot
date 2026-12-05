@@ -4,51 +4,29 @@
 "No slot applied" = "적용된 슬롯 없음";
 "Slot %d" = "%d번 슬롯";
 "Slot %d · %@" = "%d번 · %@";
-"Schedule off" = "시간 전환 꺼짐";
 "Lock switching on" = "잠금 전환 켜짐";
 "Lock switching off" = "잠금 전환 꺼짐";
 
 /* 패널: 슬롯 */
 "Slots" = "슬롯";
-"No slots saved yet. Save the wallpaper that's on now, or add pictures in Settings." = "아직 저장한 슬롯이 없어요. 지금 배경을 저장하거나 설정에서 그림을 넣어요.";
 "No slots saved yet. Start with the wallpaper that's on now?" = "아직 저장한 슬롯이 없어요. 지금 배경부터 저장할까요?";
 "Save Current Wallpaper" = "지금 배경 저장하기";
+"No slots saved yet. Save the wallpaper that's on now, or add pictures in Settings." = "아직 저장한 슬롯이 없어요. 지금 배경을 저장하거나 설정에서 그림을 넣어요.";
 "Every slot is full. Clear one first." = "슬롯이 모두 찼어요. 하나를 먼저 비워 주세요.";
 "macOS doesn't tell which picture is on now. This happens with moving wallpapers and pictures from Photos. Use Choose… to add one." = "macOS가 지금 배경의 그림 파일을 알려 주지 않아요. 움직이는 배경이나 사진 앱 사진일 때 그래요. 「고르기…」로 넣어 주세요.";
 "Apply %@" = "%@ 적용";
 "%@, current" = "%@, 지금 적용됨";
 
-/* 패널·설정: 잠금 */
+/* 패널: 잠금 */
 "Lock" = "잠금";
 "Change on lock and unlock" = "잠글 때·풀 때 바꾸기";
 "When locking" = "잠글 때";
 "When unlocking" = "풀 때";
 "Nothing" = "안 함";
 "Restore previous wallpaper" = "원래 배경으로 되돌리기";
-"Follow schedule" = "시간 규칙 따르기";
 "%@ (empty)" = "%@ (비어 있음)";
 "Off · locking leaves the wallpaper alone" = "꺼져 있어요 · 잠가도 배경을 바꾸지 않아요";
-"Follow schedule does nothing while the schedule is off." = "시간 전환이 꺼져 있으면 '시간 규칙 따르기'는 아무것도 하지 않아요.";
 "macOS draws the lock screen from the desktop wallpaper, and may have done so before WallSlot hears about the lock. A slot applied when locking always changes the desktop, but may not show on the lock screen itself." = "macOS는 데스크톱 배경으로 잠금 화면을 그리는데, WallSlot이 잠금을 알기 전에 이미 그렸을 수 있어요. 잠글 때 적용한 슬롯은 데스크톱에는 항상 반영되지만 잠금 화면에는 안 보일 수 있어요.";
-
-/* 패널·설정: 시간 */
-"Schedule" = "시간";
-"Change on a schedule" = "시간에 맞춰 바꾸기";
-"Off · slots change only when you pick one" = "꺼져 있어요 · 슬롯은 직접 고를 때만 바뀌어요";
-"Edit Time Rules…" = "시각 규칙 편집…";
-"Edit Rotation…" = "주기 전환 편집…";
-"Mode" = "방식";
-"Off" = "사용 안 함";
-"Time rules" = "시각 규칙";
-"Rotation" = "주기 전환";
-"%@ · %@ → %d" = "%@ · %@ → %d번";
-"%@ · no rules yet" = "%@ · 아직 규칙이 없어요";
-"%@ · no slots chosen" = "%@ · 고른 슬롯이 없어요";
-"%@ · paused" = "%@ · 일시정지됨";
-"today %@" = "오늘 %@";
-"tomorrow %@" = "내일 %@";
-"Pause schedule" = "시간 전환 일시정지";
-"While on, the schedule changes nothing. A manual change also pauses it until the next step." = "켜 두면 시간 전환이 배경을 바꾸지 않아요. 직접 바꿔도 다음 전환 시각까지 쉬어요.";
 
 /* 패널: 아래 줄 */
 "Open Settings" = "설정 열기";
@@ -81,18 +59,6 @@
 "Choose a PNG, JPEG or HEIC picture for slot %d." = "%d번 슬롯에 넣을 PNG, JPEG, HEIC 그림을 골라요.";
 "Choose" = "고르기";
 "Could not use %@: %@" = "%@을(를) 쓸 수 없어요: %@";
-"No rules yet." = "아직 규칙이 없어요.";
-"The rule with the latest time not after now is active. No days selected means every day." = "지금보다 늦지 않은 규칙 중 가장 늦은 시각의 규칙이 적용돼요. 요일을 고르지 않으면 매일이에요.";
-"Add Rule" = "규칙 추가";
-"Time" = "시각";
-"Remove rule" = "규칙 삭제";
-"Slot" = "슬롯";
-"No days selected means every day" = "요일을 고르지 않으면 매일이에요";
-"Every" = "간격";
-"Minutes" = "분";
-"minutes" = "분마다";
-"Shuffle" = "무작위 순서";
-"Empty slots are skipped." = "빈 슬롯은 건너뛰어요.";
 "Launch at login" = "로그인할 때 실행";
 "Language" = "언어";
 "Same as macOS" = "macOS 설정 따르기";
@@ -101,9 +67,3 @@
 "Version" = "버전";
 "Free and open source under the MIT License." = "MIT 라이선스의 무료 오픈소스예요.";
 "Could not change the login item: %@" = "로그인 항목을 바꾸지 못했어요: %@";
-
-/* 설정: 시간 탭 */
-"Edit" = "편집";
-"In use: %@." = "사용 중: %@.";
-"The schedule is off." = "시간 전환이 꺼져 있어요.";
-"Turn it on and pick which one runs in the menu bar panel. A manual slot change holds until the next scheduled change." = "켜고 끄기와 어느 방식을 쓸지는 메뉴 막대 패널에서 골라요. 직접 바꾼 슬롯은 다음 전환 시각까지 유지돼요.";

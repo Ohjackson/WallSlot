@@ -5,18 +5,16 @@ import Foundation
 struct AppSettings: Codable, Equatable, Sendable {
     var slots = SlotsSettings()
     var lock = LockSettings()
-    var schedule = ScheduleSettings()
     var general = GeneralSettings()
 
     init() {}
 
-    private enum CodingKeys: String, CodingKey { case slots, lock, schedule, general }
+    private enum CodingKeys: String, CodingKey { case slots, lock, general }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         slots = c.value(.slots, default: SlotsSettings())
         lock = c.value(.lock, default: LockSettings())
-        schedule = c.value(.schedule, default: ScheduleSettings())
         general = c.value(.general, default: GeneralSettings())
     }
 }

@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// The panel that opens from the menu bar icon: what is applied now, the slots, lock and schedule switches,
+/// The panel that opens from the menu bar icon: what is applied now, the slots, the lock switch,
 /// and a footer with Settings and Quit.
 struct StatusPanelView: View {
     let store: SlotStore
@@ -16,8 +16,6 @@ struct StatusPanelView: View {
             SlotsPanelSection(store: store, openSettings: { openSettings(.slots) })
             PanelDivider()
             LockPanelSection(store: store, settings: settings)
-            PanelDivider()
-            SchedulePanelSection(store: store, settings: settings) { openSettings(.schedule) }
             PanelDivider()
             footer
         }
@@ -37,27 +35,21 @@ struct StatusPanelView: View {
     }
 
     private var header: some View {
-        TimelineView(.everyMinute) { context in
-            HStack(spacing: 12) {
-                headerImage
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(PanelText.headerTitle(current: currentSlot))
-                        .font(.system(size: 15, weight: .semibold))
-                        .lineLimit(1)
-                    Text(PanelText.headerSubtitle(
-                        schedule: settings.settings.schedule,
-                        scheduleStatus: scheduleStatus(at: context.date),
-                        lockEnabled: settings.settings.lock.enabled
-                    ))
+        HStack(spacing: 12) {
+            headerImage
+            VStack(alignment: .leading, spacing: 2) {
+                Text(PanelText.headerTitle(current: currentSlot))
+                    .font(.system(size: 15, weight: .semibold))
+                    .lineLimit(1)
+                Text(PanelText.headerSubtitle(lockEnabled: settings.settings.lock.enabled))
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
-                }
-                Spacer(minLength: 0)
             }
-            .padding(.horizontal, PanelMetrics.padding)
-            .padding(.vertical, 14)
+            Spacer(minLength: 0)
         }
+        .padding(.horizontal, PanelMetrics.padding)
+        .padding(.vertical, 14)
     }
 
     @ViewBuilder
@@ -72,14 +64,6 @@ struct StatusPanelView: View {
                 .frame(width: 36, height: 36)
                 .frame(width: ThumbnailGeometry.headerSize.width)
         }
-    }
-
-    private func scheduleStatus(at date: Date) -> String {
-        let schedule = settings.settings.schedule
-        let calendar = Calendar.autoupdatingCurrent
-        let filled = Set(store.slots.filter(\.isFilled).map(\.index))
-        let plan = ScheduleLogic.plan(for: schedule, filledSlots: filled, at: date, calendar: calendar)
-        return ScheduleLogic.statusText(settings: schedule, plan: plan, now: date, calendar: calendar)
     }
 
     // MARK: Footer
@@ -109,11 +93,9 @@ enum PanelText {
         return slot.trimmedName.isEmpty ? L("Slot %d", slot.index) : L("Slot %d · %@", slot.index, slot.trimmedName)
     }
 
-    /// "Time rules · today 18:00 → 3 · Lock switching on".
-    static func headerSubtitle(schedule: ScheduleSettings, scheduleStatus: String, lockEnabled: Bool) -> String {
-        let scheduleText = schedule.mode == .off ? L("Schedule off") : scheduleStatus
-        let lockText = lockEnabled ? L("Lock switching on") : L("Lock switching off")
-        return "\(scheduleText) · \(lockText)"
+    /// "Lock switching on" or "Lock switching off".
+    static func headerSubtitle(lockEnabled: Bool) -> String {
+        lockEnabled ? L("Lock switching on") : L("Lock switching off")
     }
 
     static var versionLine: String {

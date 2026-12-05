@@ -10,15 +10,7 @@ final class PanelTextTests: XCTestCase {
     }
 
     func testHeaderSubtitle() {
-        var schedule = ScheduleSettings()
-        XCTAssertEqual(
-            PanelText.headerSubtitle(schedule: schedule, scheduleStatus: "Off", lockEnabled: true),
-            "Schedule off · Lock switching on"
-        )
-        schedule.mode = .timeRules
-        XCTAssertEqual(
-            PanelText.headerSubtitle(schedule: schedule, scheduleStatus: "Time rules · today 18:00 → 3", lockEnabled: false),
-            "Time rules · today 18:00 → 3 · Lock switching off"
-        )
+        XCTAssertEqual(PanelText.headerSubtitle(lockEnabled: true), "Lock switching on")
+        XCTAssertEqual(PanelText.headerSubtitle(lockEnabled: false), "Lock switching off")
     }
 }

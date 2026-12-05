@@ -30,7 +30,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self?.settingsWindow.show(tab: tab)
         }
         LockWatcher.start(store: store, settings: settings, session: session)
-        ScheduleEngine.start(store: store, settings: settings, session: session)
         // `--args -WallSlotShowPanel YES` opens the panel right away, for screenshots and checking the layout.
         if UserDefaults.standard.bool(forKey: "WallSlotShowPanel") {
             DispatchQueue.main.async { [weak self] in self?.statusPanel?.showPanel() }

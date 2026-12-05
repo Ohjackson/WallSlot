@@ -28,14 +28,7 @@ enum LockDecision {
     }
 
     /// The screen unlocked. `isLocked` is the state before this event.
-    /// `scheduledSlot` is only called for "follow the schedule".
-    static func onUnlock(
-        settings: LockSettings,
-        isLocked: Bool,
-        hasSnapshot: Bool,
-        isFilled: (Int) -> Bool,
-        scheduledSlot: () -> Int?
-    ) -> LockStep {
+    static func onUnlock(settings: LockSettings, isLocked: Bool, hasSnapshot: Bool, isFilled: (Int) -> Bool) -> LockStep {
         guard isLocked else { return .ignore }
         guard settings.enabled else { return .handle(change: nil) }
         switch settings.onUnlock {
@@ -45,9 +38,6 @@ enum LockDecision {
             return .handle(change: hasSnapshot ? .restore : nil)
         case .slot(let index):
             return .handle(change: isFilled(index) ? .slot(index) : nil)
-        case .followSchedule:
-            guard let index = scheduledSlot(), isFilled(index) else { return .handle(change: nil) }
-            return .handle(change: .slot(index))
         }
     }
 }

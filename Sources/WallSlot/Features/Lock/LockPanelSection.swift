@@ -30,9 +30,6 @@ struct LockPanelSection: View {
                     UnlockActionPicker(store: store, selection: $settings.settings.lock.onUnlock)
                         .frame(width: LockPanelSection.pickerWidth)
                 }
-                if lock.onUnlock == .followSchedule && !settings.settings.schedule.isOn {
-                    PanelNote(text: L("Follow schedule does nothing while the schedule is off."))
-                }
             }
         }
     }
@@ -58,7 +55,7 @@ struct LockActionPicker: View {
     }
 }
 
-/// "Nothing", "Restore previous wallpaper", "Follow schedule" or a slot.
+/// "Nothing", "Restore previous wallpaper" or a slot.
 struct UnlockActionPicker: View {
     let store: SlotStore
     @Binding var selection: UnlockAction
@@ -67,7 +64,6 @@ struct UnlockActionPicker: View {
         Picker(L("When unlocking"), selection: $selection) {
             Text(LockText.unlockLabel(.none, store: store)).tag(UnlockAction.none)
             Text(LockText.unlockLabel(.restore, store: store)).tag(UnlockAction.restore)
-            Text(LockText.unlockLabel(.followSchedule, store: store)).tag(UnlockAction.followSchedule)
             Divider()
             ForEach(store.slots) { slot in
                 Text(LockText.slotLabel(slot.index, store: store))
@@ -102,7 +98,6 @@ enum LockText {
         case .none: L("Nothing")
         case .restore: L("Restore previous wallpaper")
         case .slot(let index): slotLabel(index, store: store)
-        case .followSchedule: L("Follow schedule")
         }
     }
 }

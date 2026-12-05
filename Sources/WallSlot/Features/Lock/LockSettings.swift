@@ -39,14 +39,13 @@ enum LockAction: Hashable, Sendable {
     case slot(Int)
 }
 
-/// What to do when the screen unlocks. Saved as `"none"`, `"restore"`, `"slot:N"` or `"schedule"`.
+/// What to do when the screen unlocks. Saved as `"none"`, `"restore"` or `"slot:N"`.
+/// An old `"schedule"` (from when WallSlot had a schedule) no longer decodes, so it falls back to `.none`.
 enum UnlockAction: Hashable, Sendable {
     case none
     /// Put back the wallpaper from before the lock.
     case restore
     case slot(Int)
-    /// Apply what the schedule wants for now.
-    case followSchedule
 }
 
 extension LockAction: Codable {
@@ -89,7 +88,6 @@ extension UnlockAction: Codable {
         case .none: "none"
         case .restore: "restore"
         case .slot(let index): "slot:\(index)"
-        case .followSchedule: "schedule"
         }
     }
 
@@ -97,7 +95,6 @@ extension UnlockAction: Codable {
         switch token {
         case "none": self = .none
         case "restore": self = .restore
-        case "schedule": self = .followSchedule
         default:
             guard let index = slotIndex(from: token) else { return nil }
             self = .slot(index)

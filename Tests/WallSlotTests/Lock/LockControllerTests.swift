@@ -25,25 +25,12 @@ final class LockControllerTests: XCTestCase {
 
     func testLockAppliesSlotThenMarksLocked() {
         settings.settings.lock = LockSettings(onLock: .slot(2))
-        var lockedWhenPosted: Bool?
-        var reasonWhenPosted: ApplyReason?
-        let token = NotificationCenter.default.addObserver(
-            forName: SessionState.lockDidChange, object: session, queue: nil
-        ) { [session] _ in
-            MainActor.assumeIsolated {
-                lockedWhenPosted = session?.isLocked
-                reasonWhenPosted = session?.lastApply?.reason
-            }
-        }
-        defer { NotificationCenter.default.removeObserver(token) }
-
         controller.screenLocked()
 
         XCTAssertTrue(session.isLocked)
         XCTAssertEqual(store.currentSlot, 2)
         XCTAssertEqual(wallpaper.images[1], store.imageURL(for: 2))
-        XCTAssertEqual(lockedWhenPosted, true)
-        XCTAssertEqual(reasonWhenPosted, .lock, "slot is applied before isLocked changes")
+        XCTAssertEqual(session.lastApply?.reason, .lock)
         XCTAssertEqual(controller.snapshot?.slot, 1)
     }
 
@@ -76,52 +63,15 @@ final class LockControllerTests: XCTestCase {
         XCTAssertNil(controller.snapshot)
     }
 
-    func testUnlockAppliesSlotBeforeMarkingUnlocked() {
+    func testUnlockAppliesSlotThenMarksUnlocked() {
         settings.settings.lock = LockSettings(onUnlock: .slot(3))
         controller.screenLocked()
-        var stateWhenPosted: (locked: Bool, apply: AppliedChange?)?
-        let token = NotificationCenter.default.addObserver(
-            forName: SessionState.lockDidChange, object: session, queue: nil
-        ) { [session] _ in
-            MainActor.assumeIsolated {
-                guard let session else { return }
-                stateWhenPosted = (session.isLocked, session.lastApply)
-            }
-        }
-        defer { NotificationCenter.default.removeObserver(token) }
-
         controller.screenUnlocked()
 
         XCTAssertEqual(store.currentSlot, 3)
-        XCTAssertEqual(stateWhenPosted?.locked, false)
-        XCTAssertEqual(stateWhenPosted?.apply?.slot, 3)
-        XCTAssertEqual(stateWhenPosted?.apply?.reason, .unlock)
-    }
-
-    func testUnlockFollowsSchedule() {
-        let now = Date(timeIntervalSince1970: 1_000_000)
-        controller = LockController(store: store, settings: settings, session: session, now: { now })
-        var askedFor: Date?
-        session.scheduledSlot = { date in
-            askedFor = date
-            return 2
-        }
-        settings.settings.lock = LockSettings(onUnlock: .followSchedule)
-        controller.screenLocked()
-        controller.screenUnlocked()
-        XCTAssertEqual(askedFor, now)
-        XCTAssertEqual(store.currentSlot, 2)
-        XCTAssertEqual(session.lastApply?.reason, .unlock)
-    }
-
-    func testFollowScheduleWithoutScheduleLeavesWallpaper() {
-        settings.settings.lock = LockSettings(onUnlock: .followSchedule)
-        controller.screenLocked()
-        let setCount = wallpaper.setCount
-        controller.screenUnlocked()
         XCTAssertFalse(session.isLocked)
-        XCTAssertEqual(wallpaper.setCount, setCount)
-        XCTAssertEqual(session.lastApply?.reason, .manual)
+        XCTAssertEqual(session.lastApply?.slot, 3)
+        XCTAssertEqual(session.lastApply?.reason, .unlock)
     }
 
     func testUnlockEmptySlotLeavesWallpaper() {
@@ -149,16 +99,12 @@ final class LockControllerTests: XCTestCase {
         controller.screenLocked()
         controller.screenUnlocked()
         store.apply(2, reason: .manual)
-        var posts = 0
-        let token = NotificationCenter.default.addObserver(
-            forName: SessionState.lockDidChange, object: session, queue: nil
-        ) { _ in MainActor.assumeIsolated { posts += 1 } }
-        defer { NotificationCenter.default.removeObserver(token) }
+        let setCount = wallpaper.setCount
 
         controller.screenUnlocked()
 
         XCTAssertEqual(store.currentSlot, 2)
-        XCTAssertEqual(posts, 0)
+        XCTAssertEqual(wallpaper.setCount, setCount)
     }
 
     func testUnlockWithoutLockIsIgnored() {
