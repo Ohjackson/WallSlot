@@ -2,11 +2,10 @@ import AppKit
 import SwiftUI
 
 /// The panel that opens from the menu bar icon: what is applied now, the slots, lock and schedule switches,
-/// two actions, and the recent wallpaper changes.
+/// and two actions.
 struct StatusPanelView: View {
     let store: SlotStore
     @Bindable var settings: SettingsStore
-    let session: SessionState
     let openSettings: () -> Void
     let quit: () -> Void
 
@@ -21,8 +20,6 @@ struct StatusPanelView: View {
             SchedulePanelSection(store: store, settings: settings)
             PanelDivider()
             actions
-            PanelDivider()
-            activity
             PanelDivider()
             footer
         }
@@ -106,33 +103,6 @@ struct StatusPanelView: View {
         .padding(.vertical, 12)
     }
 
-    // MARK: Recent activity
-
-    private var activity: some View {
-        PanelSection(title: L("Recent activity")) {
-            if session.history.isEmpty {
-                Text(L("Nothing yet. Changes you make or that happen automatically show up here."))
-                    .font(.system(size: 12))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            } else {
-                VStack(alignment: .leading, spacing: 8) {
-                    ForEach(Array(session.history.prefix(PanelText.activityLimit).enumerated()), id: \.offset) { _, change in
-                        HStack(alignment: .firstTextBaseline, spacing: 12) {
-                            Text(PanelText.time(change.date))
-                                .foregroundStyle(.secondary)
-                                .monospacedDigit()
-                                .frame(width: 72, alignment: .leading)
-                            Text(PanelText.activity(change, slot: change.slot.flatMap { store.slot($0) }))
-                                .lineLimit(1)
-                        }
-                        .font(.system(size: 13))
-                    }
-                }
-            }
-        }
-    }
-
     // MARK: Footer
 
     private var footer: some View {
@@ -151,8 +121,6 @@ struct StatusPanelView: View {
 
 /// Text and small decisions for the panel, kept free of SwiftUI so they can be tested.
 enum PanelText {
-    static let activityLimit = 6
-
     /// "Slot 3 · Mountain", "Slot 3" for an unnamed slot, or "No slot applied".
     static func headerTitle(current: Slot?) -> String {
         guard let slot = current else { return L("No slot applied") }
@@ -164,35 +132,6 @@ enum PanelText {
         let scheduleText = schedule.mode == .off ? L("Schedule off") : scheduleStatus
         let lockText = lockEnabled ? L("Lock switching on") : L("Lock switching off")
         return "\(scheduleText) · \(lockText)"
-    }
-
-    static func reason(_ reason: ApplyReason) -> String {
-        switch reason {
-        case .manual: L("chosen by you")
-        case .lock: L("screen locked")
-        case .unlock: L("screen unlocked")
-        case .schedule: L("schedule")
-        }
-    }
-
-    /// "Slot 3 · Mountain · schedule", or "Previous wallpaper back · screen unlocked" for a restore.
-    static func activity(_ change: AppliedChange, slot: Slot?) -> String {
-        let what: String
-        if let index = change.slot {
-            what = slot.map(headerTitle(current:)) ?? L("Slot %d", index)
-        } else {
-            what = L("Previous wallpaper back")
-        }
-        return "\(what) · \(reason(change.reason))"
-    }
-
-    /// Short local time, e.g. "7:49 PM" or "오후 7:49".
-    static func time(_ date: Date, locale: Locale = AppLanguage.shared.locale) -> String {
-        let formatter = DateFormatter()
-        formatter.locale = locale
-        formatter.dateStyle = .none
-        formatter.timeStyle = .short
-        return formatter.string(from: date)
     }
 
     /// True when lock / unlock switching or the schedule can still change the wallpaper by itself.

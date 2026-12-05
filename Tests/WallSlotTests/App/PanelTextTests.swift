@@ -22,27 +22,6 @@ final class PanelTextTests: XCTestCase {
         )
     }
 
-    func testActivityLines() {
-        let date = Date(timeIntervalSince1970: 0)
-        XCTAssertEqual(
-            PanelText.activity(AppliedChange(slot: 3, reason: .schedule, date: date), slot: Slot(index: 3, name: "Mountain")),
-            "Slot 3 · Mountain · schedule"
-        )
-        XCTAssertEqual(PanelText.activity(AppliedChange(slot: 2, reason: .manual, date: date), slot: nil), "Slot 2 · chosen by you")
-        XCTAssertEqual(
-            PanelText.activity(AppliedChange(slot: nil, reason: .unlock, date: date), slot: nil),
-            "Previous wallpaper back · screen unlocked"
-        )
-    }
-
-    func testTimeUsesLocale() {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = .current
-        let date = calendar.date(from: DateComponents(year: 2026, month: 12, day: 5, hour: 19, minute: 49))!
-        XCTAssertEqual(PanelText.time(date, locale: Locale(identifier: "en_US")), "7:49\u{202F}PM")
-        XCTAssertEqual(PanelText.time(date, locale: Locale(identifier: "ko_KR")), "오후 7:49")
-    }
-
     func testAutomationSwitch() {
         var settings = AppSettings()
         XCTAssertFalse(PanelText.automationIsOn(settings), "nothing configured")

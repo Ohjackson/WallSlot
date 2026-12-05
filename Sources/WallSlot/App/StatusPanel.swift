@@ -8,7 +8,6 @@ final class StatusPanelController: NSObject {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let store: SlotStore
     private let settings: SettingsStore
-    private let session: SessionState
     private let openSettings: () -> Void
 
     private var panel: StatusPanel?
@@ -16,10 +15,9 @@ final class StatusPanelController: NSObject {
     private var observers: [NSObjectProtocol] = []
     private var buttonObservation: ObservationToken?
 
-    init(store: SlotStore, settings: SettingsStore, session: SessionState, openSettings: @escaping () -> Void) {
+    init(store: SlotStore, settings: SettingsStore, openSettings: @escaping () -> Void) {
         self.store = store
         self.settings = settings
-        self.session = session
         self.openSettings = openSettings
         super.init()
         if let button = statusItem.button {
@@ -84,7 +82,6 @@ final class StatusPanelController: NSObject {
         let root = StatusPanelView(
             store: store,
             settings: settings,
-            session: session,
             openSettings: { [weak self] in
                 self?.closePanel()
                 self?.openSettings()
@@ -101,7 +98,7 @@ final class StatusPanelController: NSObject {
         observers.append(center.addObserver(forName: NSWindow.didResignKeyNotification, object: panel, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated { self?.closePanel() }
         })
-        // The panel grows and shrinks with its content (e.g. Recent activity); keep it pinned under the menu bar.
+        // The panel grows and shrinks with its content (e.g. a section opening or closing); keep it pinned under the menu bar.
         observers.append(center.addObserver(forName: NSWindow.didResizeNotification, object: panel, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self, let panel = self.panel else { return }

@@ -97,15 +97,15 @@ final class AppLanguageTests: XCTestCase {
 
     func testPickingALanguageSwitchesTheTranslation() throws {
         let language = AppLanguage(base: try XCTUnwrap(Bundle(url: Self.resources)))
-        XCTAssertEqual(language.string("Recent activity"), "Recent activity")
+        XCTAssertEqual(language.string("Open Settings"), "Open Settings")
         language.set(.korean)
-        XCTAssertEqual(language.string("Recent activity"), "최근 활동")
+        XCTAssertEqual(language.string("Open Settings"), "설정 열기")
         XCTAssertEqual(language.locale.identifier, "ko_KR")
         XCTAssertEqual(language.calendar.shortStandaloneWeekdaySymbols.first, "일")
         language.set(.english)
-        XCTAssertEqual(language.string("Recent activity"), "Recent activity")
+        XCTAssertEqual(language.string("Open Settings"), "Open Settings")
         language.set(.system)
-        XCTAssertEqual(language.string("Recent activity"), "Recent activity")
+        XCTAssertEqual(language.string("Open Settings"), "Open Settings")
     }
 
     func testOldSettingsFileDefaultsToSystemLanguage() throws {
