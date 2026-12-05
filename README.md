@@ -21,7 +21,7 @@ Changing the wallpaper on a Mac means opening System Settings, finding the pictu
 
 ## Features
 
-- **Nine slots.** Each slot holds one picture (PNG, JPEG or HEIC) and an optional name. WallSlot keeps its own copy of the picture, so moving or deleting the original doesn't break the slot.
+- **Nine slots.** Each slot holds one picture (PNG, JPEG or HEIC) and an optional name. Pick your own file or one of the wallpapers that come with macOS (Sonoma, the Mac and iMac colors, solid colors). WallSlot keeps its own copy of the picture, so moving or deleting the original doesn't break the slot.
 - **One panel.** Click the menu bar icon for a panel with the slot in use, all nine slots as thumbnails (click one to apply it), the lock and schedule switches, a button that turns every automatic change off or back on, and your recent wallpaper changes.
 - **Every display.** A slot is applied to all connected displays, and a display you connect later gets the current slot too.
 - **Lock and unlock.** On lock, apply a slot of your choice (or do nothing). On unlock, bring back the wallpaper from before the lock, apply a slot, or follow the schedule.
@@ -65,7 +65,7 @@ To start WallSlot at login, open **Settings → General** and turn on **Launch a
 ## Usage
 
 1. Click the menu bar icon and choose **Open Settings**.
-2. In **Slots**, pick a picture for each slot you want and give it a name if you like.
+2. In **Slots**, click **Choose…** under a slot and pick **From a File…** or **macOS Wallpapers…**. Give the slot a name if you like.
 3. Click a slot in the panel to apply it.
 
 Right-click the menu bar icon for **Settings…** (<kbd>⌘</kbd> <kbd>,</kbd>) and **Quit WallSlot** (<kbd>⌘</kbd> <kbd>Q</kbd>). The panel closes on <kbd>Esc</kbd> or a click outside it.
@@ -105,7 +105,7 @@ swift test
 | --- | --- |
 | `Sources/WallSlot/App/` | App delegate, menu bar item and panel, Settings window, General tab, menu bar icon |
 | `Sources/WallSlot/Core/` | Slots, wallpaper service, settings storage, shared session state, localization |
-| `Sources/WallSlot/Features/Slots/` | The slot grid in the panel, the Slots tab |
+| `Sources/WallSlot/Features/Slots/` | The slot grid in the panel, the Slots tab, the macOS wallpaper picker |
 | `Sources/WallSlot/Features/Lock/` | Lock and unlock watching and actions |
 | `Sources/WallSlot/Features/Schedule/` | Time rules, rotation and the timer |
 | `Resources/<language>.lproj/` | Translations; English is the source text, `ko.lproj` holds Korean |

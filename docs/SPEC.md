@@ -15,6 +15,7 @@ A menu bar app for macOS that switches the desktop wallpaper from up to nine sav
 ### 1. Slots (v1)
 - Nine slots. Each slot holds one image (PNG, JPEG, HEIC), an optional name, and is either filled or empty.
 - Choosing an image copies it into `~/Library/Application Support/WallSlot/Slots/`, so moving or deleting the original does not break the slot.
+- A slot's picture comes from a file (open panel or drag and drop) or from the wallpapers that ship with macOS (`SystemWallpapers`): the `.heic` pictures in `/System/Library/Desktop Pictures` and its `.wallpapers/<name>/` folders, and `Solid Colors/*.png`, in the order of `.orderedPictures.plist`, previewed from `.thumbnails/`. `.madesktop` entries are left out: they point to pictures macOS downloads on demand. Picking one names an unnamed slot after the wallpaper.
 - The panel shows all nine slots as a 3×3 grid of thumbnails with their number and name; clicking a filled one applies it, clicking an empty one opens Settings. The current slot is marked.
 - No global hotkeys (removed after v1).
 - Applying sets the image on every connected display. When a display is connected later, the current slot is applied to it too.
@@ -52,7 +53,8 @@ Sources/WallSlot/
   Core/                 Slot.swift, SlotStore.swift, WallpaperService.swift, AppSettings.swift,
                         SettingsStore.swift, SessionState.swift, Observe.swift, Localization.swift
   Features/
-    Slots/              SlotsPanelSection.swift, SlotsSettingsView.swift, SlotsLogic.swift, SlotsSettings.swift
+    Slots/              SlotsPanelSection.swift, SlotsSettingsView.swift, SlotsLogic.swift, SlotsSettings.swift,
+                        SystemWallpapers.swift, SystemWallpaperPicker.swift
     Lock/               LockPanelSection.swift, LockSettingsView.swift, LockWatcher.swift, LockSettings.swift
     Schedule/           SchedulePanelSection.swift, ScheduleSettingsView.swift, ScheduleEngine.swift, ScheduleSettings.swift
 Tests/WallSlotTests/
