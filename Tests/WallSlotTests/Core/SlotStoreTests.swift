@@ -124,38 +124,6 @@ final class SlotStoreTests: XCTestCase {
         XCTAssertEqual(reloaded.currentSlot, 6)
     }
 
-    func testBackPutsTheWallpaperBeforeEachManualApply() throws {
-        let store = makeStore()
-        try store.setImage(try makeImage(in: dir), for: 1)
-        try store.setImage(try makeImage(in: dir, name: "b.png"), for: 2)
-        wallpaper.images = [1: URL(fileURLWithPath: "/System/Library/Desktop Pictures/Sonoma.heic")]
-        let original = wallpaper.images
-        XCTAssertFalse(store.canGoBack)
-
-        store.apply(1, reason: .manual)
-        store.apply(2, reason: .manual)
-        XCTAssertTrue(store.goBack())
-        XCTAssertEqual(store.currentSlot, 1)
-        XCTAssertEqual(wallpaper.images[1], store.imageURL(for: 1))
-        XCTAssertEqual(session.lastApply?.reason, .manual)
-
-        XCTAssertTrue(store.goBack())
-        XCTAssertEqual(wallpaper.images, original)
-        XCTAssertNil(store.currentSlot)
-        XCTAssertFalse(store.canGoBack)
-        XCTAssertFalse(store.goBack())
-    }
-
-    func testBackSkipsAutomaticChangesAndIsCapped() throws {
-        let store = makeStore()
-        try store.setImage(try makeImage(in: dir), for: 1)
-        store.apply(1, reason: .schedule)
-        store.apply(1, reason: .lock)
-        XCTAssertFalse(store.canGoBack)
-        for _ in 0..<(SlotStore.backLimit + 5) { store.apply(1, reason: .manual) }
-        XCTAssertEqual(store.backStack.count, SlotStore.backLimit)
-    }
-
     func testDisplayName() {
         XCTAssertEqual(Slot(index: 2).displayName, "Slot 2")
         XCTAssertEqual(Slot(index: 2, name: "  Mountain ").displayName, "Mountain")

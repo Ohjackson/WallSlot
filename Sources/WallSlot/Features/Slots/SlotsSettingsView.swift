@@ -12,19 +12,9 @@ struct SlotsSettingsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Text(L("Click a picture to apply it. Drop an image file on a slot to set it."))
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Button {
-                    if !store.goBack() { errorMessage = L("Could not put back the previous wallpaper.") }
-                } label: {
-                    Label(L("Back"), systemImage: "arrow.uturn.backward")
-                }
-                .disabled(!store.canGoBack)
-                .help(L("Put back the wallpaper from before the last slot you applied"))
-            }
+            Text(L("Click a picture to apply it. Drop an image file on a slot to set it."))
+                .font(.caption)
+                .foregroundStyle(.secondary)
 
             LazyVGrid(columns: columns, spacing: 6) {
                 ForEach(store.slots) { slot in
