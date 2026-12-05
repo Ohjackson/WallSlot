@@ -37,7 +37,7 @@ Requires macOS 14 or later, on Apple silicon or Intel.
 
 ### Download
 
-1. Download `WallSlot-<version>.dmg` from the Releases page of this repository.
+1. Download `WallSlot-<version>.dmg` from [Releases](https://github.com/Ohjackson/WallSlot/releases).
 2. Open it and drag **WallSlot** onto **Applications**.
 3. WallSlot isn't notarized by Apple yet, so the first launch is blocked. Open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. You only need to do this once.
 
@@ -104,6 +104,10 @@ swift test
 | `scripts/make-dmg.sh` | Builds a drag-to-install `.dmg` for releases |
 | `scripts/make-icon.swift` | Regenerates `Resources/AppIcon.icns` and `docs/icon.png` |
 | `docs/SPEC.md` | What the app does and how it's put together |
+
+## Contributing
+
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to build, test, and send a change.
 
 ## License
 
