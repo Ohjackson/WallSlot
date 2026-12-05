@@ -46,6 +46,7 @@ private struct SlotTile: View {
     let onError: (String) -> Void
 
     @State private var isTargeted = false
+    @State private var showsSystemWallpapers = false
 
     private var size: CGSize { ThumbnailGeometry.tileSize }
 
@@ -72,7 +73,13 @@ private struct SlotTile: View {
                 .controlSize(.small)
 
             HStack(spacing: 4) {
-                Button(L("Choose…"), action: choose)
+                Menu {
+                    Button(L("From a File…"), action: choose)
+                    Button(L("macOS Wallpapers…")) { showsSystemWallpapers = true }
+                } label: {
+                    Text(L("Choose…"))
+                }
+                .fixedSize()
                 Spacer(minLength: 0)
                 Button(L("Clear")) { store.clear(slot.index) }
                     .disabled(!slot.isFilled)
@@ -93,6 +100,16 @@ private struct SlotTile: View {
             setImage(url)
             return true
         } isTargeted: { isTargeted = $0 }
+        .sheet(isPresented: $showsSystemWallpapers) {
+            SystemWallpaperPicker(
+                slotIndex: slot.index,
+                onPick: { wallpaper in
+                    showsSystemWallpapers = false
+                    if setImage(wallpaper.url), slot.trimmedName.isEmpty { store.rename(slot.index, to: wallpaper.name) }
+                },
+                onCancel: { showsSystemWallpapers = false }
+            )
+        }
     }
 
     @ViewBuilder
@@ -152,11 +169,14 @@ private struct SlotTile: View {
         setImage(url)
     }
 
-    private func setImage(_ url: URL) {
+    @discardableResult
+    private func setImage(_ url: URL) -> Bool {
         do {
             try store.setImage(url, for: slot.index)
+            return true
         } catch {
             onError(L("Could not use %@: %@", url.lastPathComponent, error.localizedDescription))
+            return false
         }
     }
 }

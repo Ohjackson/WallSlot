@@ -69,6 +69,15 @@
 "Current" = "지금 적용됨";
 "Choose a picture for slot %d" = "%d번 슬롯 그림 고르기";
 "Choose…" = "고르기…";
+"From a File…" = "파일에서 고르기…";
+"macOS Wallpapers…" = "macOS 기본 배경 화면…";
+"macOS wallpapers for slot %d" = "%d번 슬롯에 넣을 macOS 기본 배경 화면";
+"Pictures" = "사진";
+"Colors" = "단색";
+"No macOS wallpapers were found on this Mac." = "이 Mac에서 macOS 기본 배경 화면을 찾지 못했어요.";
+"Wallpapers that macOS downloads when you pick them in System Settings aren't listed." = "시스템 설정에서 고를 때 내려받는 배경 화면(움직이는 배경 등)은 목록에 없어요.";
+"Cancel" = "취소";
+"Put %@ in slot %d" = "%@을(를) %d번 슬롯에 넣기";
 "Clear" = "비우기";
 "Picture missing" = "그림 없음";
 "Drop or click" = "끌어 놓거나 클릭";
