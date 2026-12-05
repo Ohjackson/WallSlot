@@ -9,6 +9,11 @@ final class SlotStore {
     private(set) var currentSlot: Int? {
         didSet { if currentSlot != oldValue { save() } }
     }
+    /// The wallpaper before each slot you applied yourself, newest last, for "Back". Kept for this run only.
+    private(set) var backStack: [WallpaperSnapshot] = []
+    static let backLimit = 20
+
+    var canGoBack: Bool { !backStack.isEmpty }
 
     @ObservationIgnored let directory: URL
     @ObservationIgnored let slotsDirectory: URL
@@ -55,6 +60,7 @@ final class SlotStore {
     @discardableResult
     func apply(_ index: Int, reason: ApplyReason) -> Bool {
         guard let url = imageURL(for: index) else { return false }
+        let before = reason == .manual ? snapshot() : nil
         do {
             try wallpaper.set(url)
         } catch {
@@ -62,8 +68,20 @@ final class SlotStore {
             return false
         }
         currentSlot = index
+        if let before {
+            backStack.append(before)
+            if backStack.count > Self.backLimit { backStack.removeFirst(backStack.count - Self.backLimit) }
+        }
         record(slot: index, reason: reason)
         return true
+    }
+
+    /// Puts back the wallpaper from before the last slot you applied yourself. Counts as a manual change.
+    /// Returns false if there is nothing to go back to or the old picture could not be set.
+    @discardableResult
+    func goBack() -> Bool {
+        guard let snapshot = backStack.popLast() else { return false }
+        return restore(snapshot, reason: .manual)
     }
 
     /// The wallpaper now, tagged with the current slot, for restoring later.
@@ -73,16 +91,18 @@ final class SlotStore {
         return snapshot
     }
 
-    /// Puts back a snapshot taken earlier (used on unlock). Counts as an `.unlock` change.
-    func restore(_ snapshot: WallpaperSnapshot) {
+    /// Puts back a snapshot taken earlier: on unlock (the default reason) or for "Back".
+    @discardableResult
+    func restore(_ snapshot: WallpaperSnapshot, reason: ApplyReason = .unlock) -> Bool {
         do {
             try wallpaper.restore(snapshot)
         } catch {
             NSLog("WallSlot: could not restore wallpaper: \(error)")
-            return
+            return false
         }
         currentSlot = snapshot.slot
-        record(slot: snapshot.slot, reason: .unlock)
+        record(slot: snapshot.slot, reason: reason)
+        return true
     }
 
     private func record(slot: Int?, reason: ApplyReason) {
