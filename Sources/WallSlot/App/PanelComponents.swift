@@ -87,6 +87,42 @@ struct PanelToggle: View {
     }
 }
 
+/// ⓘ next to a switch: the longer explanation shows on hover, so the row itself stays short.
+struct PanelInfoIcon: View {
+    let text: String
+
+    var body: some View {
+        Image(systemName: "info.circle")
+            .font(.system(size: 13))
+            .foregroundStyle(.secondary)
+            .help(text)
+            .accessibilityLabel(text)
+    }
+}
+
+/// A small gray line under a section's rows, lined up with its indented sub-options.
+struct PanelNote: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.system(size: 12))
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.leading, 20)
+    }
+}
+
+/// A text-only button in the accent color, for "go somewhere else" actions inside a section.
+struct PanelLinkButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.system(size: 12, weight: .medium))
+            .foregroundStyle(Color.accentColor.opacity(configuration.isPressed ? 0.6 : 1))
+            .contentShape(Rectangle())
+    }
+}
+
 /// The blurred menu background behind the panel.
 struct PanelBackground: NSViewRepresentable {
     func makeNSView(context: Context) -> NSVisualEffectView {

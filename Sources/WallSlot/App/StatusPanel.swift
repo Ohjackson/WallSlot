@@ -8,14 +8,14 @@ final class StatusPanelController: NSObject {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
     private let store: SlotStore
     private let settings: SettingsStore
-    private let openSettings: () -> Void
+    private let openSettings: (SettingsTab?) -> Void
 
     private var panel: StatusPanel?
     private var clickMonitor: Any?
     private var observers: [NSObjectProtocol] = []
     private var buttonObservation: ObservationToken?
 
-    init(store: SlotStore, settings: SettingsStore, openSettings: @escaping () -> Void) {
+    init(store: SlotStore, settings: SettingsStore, openSettings: @escaping (SettingsTab?) -> Void) {
         self.store = store
         self.settings = settings
         self.openSettings = openSettings
@@ -82,9 +82,9 @@ final class StatusPanelController: NSObject {
         let root = StatusPanelView(
             store: store,
             settings: settings,
-            openSettings: { [weak self] in
+            openSettings: { [weak self] tab in
                 self?.closePanel()
-                self?.openSettings()
+                self?.openSettings(tab)
             },
             quit: { NSApp.terminate(nil) }
         )
@@ -136,7 +136,7 @@ final class StatusPanelController: NSObject {
     private func showContextMenu() {
         closePanel()
         let menu = NSMenu()
-        menu.addItem(ActionMenuItem(title: L("Settings…"), keyEquivalent: ",") { [weak self] in self?.openSettings() })
+        menu.addItem(ActionMenuItem(title: L("Settings…"), keyEquivalent: ",") { [weak self] in self?.openSettings(nil) })
         menu.addItem(.separator())
         menu.addItem(ActionMenuItem(title: L("Quit WallSlot"), keyEquivalent: "q") { NSApp.terminate(nil) })
         statusItem.menu = menu

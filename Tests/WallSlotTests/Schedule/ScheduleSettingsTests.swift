@@ -79,6 +79,31 @@ final class ScheduleSettingsTests: XCTestCase {
         XCTAssertTrue(text.contains(#""time":"07:05""#), text)
     }
 
+    func testSwitchRemembersTheMode() {
+        var settings = ScheduleSettings()
+        XCTAssertFalse(settings.isOn)
+        XCTAssertEqual(settings.chosenMode, .timeRules, "time rules until something else is picked")
+
+        settings.chosenMode = .rotation
+        XCTAssertEqual(settings.mode, .off, "picking a mode while off doesn't turn it on")
+        settings.isOn = true
+        XCTAssertEqual(settings.mode, .rotation)
+
+        settings.isOn = false
+        XCTAssertEqual(settings.mode, .off)
+        XCTAssertEqual(settings.chosenMode, .rotation)
+        settings.isOn = true
+        XCTAssertEqual(settings.mode, .rotation)
+
+        settings.chosenMode = .timeRules
+        XCTAssertEqual(settings.mode, .timeRules, "switching mode while on takes effect")
+    }
+
+    func testOldFilesRememberTheirMode() throws {
+        XCTAssertEqual(try decode(#"{ "mode": "rotation" }"#).lastMode, .rotation)
+        XCTAssertEqual(try decode(#"{ "mode": "off" }"#).lastMode, .timeRules)
+    }
+
     func testRotationSettersClampAndSort() {
         var rotation = RotationSettings()
         rotation.intervalMinutes = 1

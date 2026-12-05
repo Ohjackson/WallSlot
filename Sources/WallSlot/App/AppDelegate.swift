@@ -26,8 +26,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             guard let self else { return }
             AppLanguage.shared.set(self.settings.settings.general.language)
         }
-        statusPanel = StatusPanelController(store: store, settings: settings) { [weak self] in
-            self?.settingsWindow.show()
+        statusPanel = StatusPanelController(store: store, settings: settings) { [weak self] tab in
+            self?.settingsWindow.show(tab: tab)
         }
         LockWatcher.start(store: store, settings: settings, session: session)
         ScheduleEngine.start(store: store, settings: settings, session: session)

@@ -6,18 +6,18 @@ import SwiftUI
 struct StatusPanelView: View {
     let store: SlotStore
     @Bindable var settings: SettingsStore
-    let openSettings: () -> Void
+    let openSettings: (SettingsTab?) -> Void
     let quit: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
             header
             PanelDivider()
-            SlotsPanelSection(store: store, openSettings: openSettings)
+            SlotsPanelSection(store: store, openSettings: { openSettings(.slots) })
             PanelDivider()
             LockPanelSection(store: store, settings: settings)
             PanelDivider()
-            SchedulePanelSection(store: store, settings: settings)
+            SchedulePanelSection(store: store, settings: settings) { openSettings(.schedule) }
             PanelDivider()
             footer
         }
@@ -88,7 +88,7 @@ struct StatusPanelView: View {
         HStack {
             Text(PanelText.versionLine)
             Spacer()
-            Button(L("Open Settings"), action: openSettings)
+            Button(L("Open Settings")) { openSettings(nil) }
                 .buttonStyle(.plain)
             Text(verbatim: "·")
             Button(L("Quit WallSlot"), action: quit)

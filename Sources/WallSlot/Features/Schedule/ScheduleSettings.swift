@@ -16,6 +16,8 @@ struct ScheduleSettings: Codable, Equatable, Sendable {
     }
 
     var mode: Mode = .off
+    /// The mode the panel's switch turns back on: the last one picked other than `.off`.
+    var lastMode: Mode = .timeRules
     /// Used when `mode == .timeRules`. Kept in the user's order; the active rule is found by time.
     var rules: [TimeRule] = []
     /// Used when `mode == .rotation`.
@@ -25,11 +27,36 @@ struct ScheduleSettings: Codable, Equatable, Sendable {
 
     init() {}
 
-    private enum CodingKeys: String, CodingKey { case mode, rules, rotation, paused }
+    /// The panel's on/off switch. Turning it off remembers the mode, so turning it on again picks it back up.
+    var isOn: Bool {
+        get { mode != .off }
+        set {
+            guard newValue != isOn else { return }
+            if newValue {
+                mode = lastMode == .off ? .timeRules : lastMode
+            } else {
+                lastMode = mode
+                mode = .off
+            }
+        }
+    }
+
+    /// Time rules or rotation: the running mode, or the one the switch would turn on.
+    var chosenMode: Mode {
+        get { mode == .off ? (lastMode == .off ? .timeRules : lastMode) : mode }
+        set {
+            guard newValue != .off else { return }
+            lastMode = newValue
+            if mode != .off { mode = newValue }
+        }
+    }
+
+    private enum CodingKeys: String, CodingKey { case mode, lastMode, rules, rotation, paused }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         mode = c.value(.mode, default: .off)
+        lastMode = c.value(.lastMode, default: mode == .off ? .timeRules : mode)
         // A broken rule is dropped instead of throwing away the whole list.
         rules = c.value(.rules, default: [Lossy<TimeRule>]()).compactMap(\.value)
         rotation = c.value(.rotation, default: RotationSettings())

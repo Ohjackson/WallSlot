@@ -1,40 +1,43 @@
 import SwiftUI
 
-/// Settings tab: schedule mode, time rules and rotation.
+/// Settings tab: the time rules and the rotation list. Only editing happens here; the panel turns the schedule
+/// on and off and picks which of the two runs.
 struct ScheduleSettingsView: View {
     let store: SlotStore
     @Bindable var settings: SettingsStore
+    @Binding var editor: ScheduleSettings.Mode
 
     private var schedule: Binding<ScheduleSettings> { $settings.settings.schedule }
 
     var body: some View {
         Form {
             Section {
-                Picker(L("Mode"), selection: schedule.mode) {
-                    ForEach(ScheduleSettings.Mode.allCases, id: \.self) { mode in
-                        Text(mode.title).tag(mode)
-                    }
+                Picker(L("Edit"), selection: $editor) {
+                    Text(ScheduleSettings.Mode.timeRules.title).tag(ScheduleSettings.Mode.timeRules)
+                    Text(ScheduleSettings.Mode.rotation.title).tag(ScheduleSettings.Mode.rotation)
                 }
                 .pickerStyle(.segmented)
-                if settings.settings.schedule.mode != .off {
-                    Toggle(L("Pause schedule"), isOn: schedule.paused)
-                }
             } footer: {
-                Text(L("A manual slot change holds until the next scheduled change."))
+                Text(inUseText)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
 
-            switch settings.settings.schedule.mode {
-            case .off:
-                EmptyView()
-            case .timeRules:
-                TimeRulesEditor(store: store, rules: schedule.rules)
-            case .rotation:
+            if editor == .rotation {
                 RotationEditor(store: store, rotation: schedule.rotation)
+            } else {
+                TimeRulesEditor(store: store, rules: schedule.rules)
             }
         }
         .formStyle(.grouped)
+    }
+
+    /// "In use: Rotation", or "Schedule is off" — then where to change it.
+    private var inUseText: String {
+        let state = settings.settings.schedule.isOn
+            ? L("In use: %@.", settings.settings.schedule.mode.title)
+            : L("The schedule is off.")
+        return "\(state) \(L("Turn it on and pick which one runs in the menu bar panel. A manual slot change holds until the next scheduled change."))"
     }
 }
 
