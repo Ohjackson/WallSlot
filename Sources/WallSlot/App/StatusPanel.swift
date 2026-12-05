@@ -9,16 +9,20 @@ final class StatusPanelController: NSObject {
     private let store: SlotStore
     private let settings: SettingsStore
     private let openSettings: (SettingsTab?) -> Void
+    private let addPicture: (SlotPictureSource) -> Void
 
     private var panel: StatusPanel?
     private var clickMonitor: Any?
     private var observers: [NSObjectProtocol] = []
     private var buttonObservation: ObservationToken?
 
-    init(store: SlotStore, settings: SettingsStore, openSettings: @escaping (SettingsTab?) -> Void) {
+    init(store: SlotStore, settings: SettingsStore, openSettings: @escaping (SettingsTab?) -> Void,
+        addPicture: @escaping (SlotPictureSource) -> Void
+    ) {
         self.store = store
         self.settings = settings
         self.openSettings = openSettings
+        self.addPicture = addPicture
         super.init()
         if let button = statusItem.button {
             button.target = self
@@ -85,6 +89,10 @@ final class StatusPanelController: NSObject {
             openSettings: { [weak self] tab in
                 self?.closePanel()
                 self?.openSettings(tab)
+            },
+            addPicture: { [weak self] source in
+                self?.closePanel()
+                self?.addPicture(source)
             },
             quit: { NSApp.terminate(nil) }
         )

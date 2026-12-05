@@ -6,6 +6,8 @@ import SwiftUI
 struct SlotsSettingsView: View {
     let store: SlotStore
     @Bindable var settings: SettingsStore
+    /// Set when the panel's "Add Wallpaper" opened Settings; the matching slot opens its chooser and clears it.
+    @Binding var pendingPicture: SlotPictureRequest?
     @State private var errorMessage: String?
 
     private let columns = Array(repeating: GridItem(.fixed(ThumbnailGeometry.tileSize.width + 10), spacing: 10), count: 3)
@@ -35,6 +37,7 @@ struct SlotsSettingsView: View {
                         slot: slot,
                         store: store,
                         isCurrent: store.currentSlot == slot.index,
+                        pendingPicture: $pendingPicture,
                         onError: { errorMessage = $0 }
                     )
                 }
@@ -57,6 +60,7 @@ private struct SlotTile: View {
     let slot: Slot
     let store: SlotStore
     let isCurrent: Bool
+    @Binding var pendingPicture: SlotPictureRequest?
     let onError: (String) -> Void
 
     @State private var isTargeted = false
@@ -117,6 +121,18 @@ private struct SlotTile: View {
             setImage(url)
             return true
         } isTargeted: { isTargeted = $0 }
+        .onChange(of: pendingPicture, initial: true) { _, request in
+            guard let request, request.slot == slot.index else { return }
+            pendingPicture = nil
+            // After the window is up, so the open panel, sheet or Photos picker has somewhere to attach.
+            DispatchQueue.main.async {
+                switch request.source {
+                case .file: choose()
+                case .photos: showsPhotos = true
+                case .macOS: showsSystemWallpapers = true
+                }
+            }
+        }
         .photosPicker(isPresented: $showsPhotos, selection: $photo, matching: .images, photoLibrary: .shared())
         .onChange(of: photo) { _, item in
             guard let item else { return }

@@ -1,19 +1,20 @@
 import AppKit
 import SwiftUI
 
-/// The panel that opens from the menu bar icon: what is applied now, the slots, the lock switch,
-/// and a footer with Settings and Quit.
+/// The panel that opens from the menu bar icon: what is applied now, the slots with an "Add Wallpaper" button,
+/// the lock switch, and a footer with Settings and Quit.
 struct StatusPanelView: View {
     let store: SlotStore
     @Bindable var settings: SettingsStore
     let openSettings: (SettingsTab?) -> Void
+    let addPicture: (SlotPictureSource) -> Void
     let quit: () -> Void
 
     var body: some View {
         VStack(spacing: 0) {
             header
             PanelDivider()
-            SlotsPanelSection(store: store, openSettings: { openSettings(.slots) })
+            SlotsPanelSection(store: store, addPicture: addPicture)
             PanelDivider()
             LockPanelSection(store: store, settings: settings)
             PanelDivider()

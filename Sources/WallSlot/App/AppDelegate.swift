@@ -26,9 +26,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             guard let self else { return }
             AppLanguage.shared.set(self.settings.settings.general.language)
         }
-        statusPanel = StatusPanelController(store: store, settings: settings) { [weak self] tab in
-            self?.settingsWindow.show(tab: tab)
-        }
+        statusPanel = StatusPanelController(
+            store: store,
+            settings: settings,
+            openSettings: { [weak self] tab in self?.settingsWindow.show(tab: tab) },
+            addPicture: { [weak self] source in self?.settingsWindow.addPicture(from: source) }
+        )
         LockWatcher.start(store: store, settings: settings, session: session)
         // `--args -WallSlotShowPanel YES` opens the panel right away, for screenshots and checking the layout.
         if UserDefaults.standard.bool(forKey: "WallSlotShowPanel") {
