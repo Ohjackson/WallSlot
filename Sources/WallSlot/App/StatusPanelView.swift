@@ -187,7 +187,7 @@ enum PanelText {
     }
 
     /// Short local time, e.g. "7:49 PM" or "오후 7:49".
-    static func time(_ date: Date, locale: Locale = .autoupdatingCurrent) -> String {
+    static func time(_ date: Date, locale: Locale = AppLanguage.shared.locale) -> String {
         let formatter = DateFormatter()
         formatter.locale = locale
         formatter.dateStyle = .none

@@ -18,7 +18,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusPanel: StatusPanelController?
     private lazy var settingsWindow = SettingsWindow(store: store, settings: settings)
 
+    private var languageObservation: ObservationToken?
+
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // First, so everything below is built in the chosen language.
+        languageObservation = observeChanges { [weak self] in
+            guard let self else { return }
+            AppLanguage.shared.set(self.settings.settings.general.language)
+        }
         statusPanel = StatusPanelController(store: store, settings: settings, session: session) { [weak self] in
             self?.settingsWindow.show()
         }

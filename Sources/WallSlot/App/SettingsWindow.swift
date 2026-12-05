@@ -7,6 +7,7 @@ final class SettingsWindow {
     private let store: SlotStore
     private let settings: SettingsStore
     private var window: NSWindow?
+    private var titleObservation: ObservationToken?
 
     init(store: SlotStore, settings: SettingsStore) {
         self.store = store
@@ -17,7 +18,7 @@ final class SettingsWindow {
         if window == nil {
             let controller = NSHostingController(rootView: SettingsRootView(store: store, settings: settings))
             let window = NSWindow(contentViewController: controller)
-            window.title = L("WallSlot Settings")
+            titleObservation = observeChanges { [weak window] in window?.title = L("WallSlot Settings") }
             window.styleMask = [.titled, .closable, .miniaturizable]
             window.isReleasedWhenClosed = false
             window.setContentSize(NSSize(width: 620, height: 520))

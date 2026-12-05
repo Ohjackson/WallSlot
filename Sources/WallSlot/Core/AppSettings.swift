@@ -25,14 +25,17 @@ struct AppSettings: Codable, Equatable, Sendable {
 struct GeneralSettings: Codable, Equatable, Sendable {
     /// Show the current slot number next to the menu bar icon.
     var showSlotNumber = false
+    /// The app's language; `.system` follows macOS.
+    var language: AppLanguageChoice = .system
 
     init() {}
 
-    private enum CodingKeys: String, CodingKey { case showSlotNumber }
+    private enum CodingKeys: String, CodingKey { case showSlotNumber, language }
 
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         showSlotNumber = c.value(.showSlotNumber, default: false)
+        language = c.value(.language, default: .system)
     }
 }
 

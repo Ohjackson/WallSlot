@@ -129,7 +129,7 @@ private struct SlotPicker: View {
 private struct WeekdayToggles: View {
     @Binding var weekdays: [Int]
     /// Localized short names, Sunday first ("Sun" … / "일" …).
-    private static var names: [String] { Calendar.autoupdatingCurrent.shortStandaloneWeekdaySymbols }
+    private static var names: [String] { AppLanguage.shared.calendar.shortStandaloneWeekdaySymbols }
 
     var body: some View {
         HStack(spacing: 2) {

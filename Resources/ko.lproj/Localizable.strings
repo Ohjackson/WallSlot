@@ -99,6 +99,8 @@
 "Shuffle" = "무작위 순서";
 "Empty slots are skipped." = "빈 슬롯은 건너뛰어요.";
 "Launch at login" = "로그인할 때 실행";
+"Language" = "언어";
+"Same as macOS" = "macOS 설정 따르기";
 "Show the current slot number in the menu bar" = "메뉴 막대에 지금 슬롯 번호 표시";
 "macOS changes the wallpaper only on the current Space of each display. Other Spaces keep their wallpaper." = "macOS는 각 모니터의 지금 보고 있는 Space에서만 배경을 바꿔요. 다른 Space의 배경은 그대로예요.";
 "Version" = "버전";

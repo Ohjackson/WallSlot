@@ -20,6 +20,11 @@ struct GeneralSettingsView: View {
                     Text(loginError).font(.caption).foregroundStyle(.red)
                 }
                 Toggle(L("Show the current slot number in the menu bar"), isOn: $settings.settings.general.showSlotNumber)
+                Picker(L("Language"), selection: $settings.settings.general.language) {
+                    ForEach(AppLanguageChoice.allCases, id: \.self) { choice in
+                        Text(Self.title(choice)).tag(choice)
+                    }
+                }
             }
             Section {
                 Text(L("macOS changes the wallpaper only on the current Space of each display. Other Spaces keep their wallpaper."))
@@ -34,6 +39,15 @@ struct GeneralSettingsView: View {
             }
         }
         .formStyle(.grouped)
+    }
+
+    /// Each language is named in itself, so it can be found whatever the app shows now.
+    private static func title(_ choice: AppLanguageChoice) -> String {
+        switch choice {
+        case .system: L("Same as macOS")
+        case .english: "English"
+        case .korean: "한국어"
+        }
     }
 
     private func setLaunchAtLogin(_ enabled: Bool) {

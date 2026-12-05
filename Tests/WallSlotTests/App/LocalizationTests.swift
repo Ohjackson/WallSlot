@@ -1,5 +1,6 @@
 import Foundation
 import XCTest
+@testable import WallSlot
 
 /// Keeps the Korean translation in step with the source: every `L("…")` key is translated,
 /// no translation is left over, format specifiers match, and no SwiftUI view takes a raw literal
@@ -86,5 +87,33 @@ final class LocalizationTests: XCTestCase {
                 XCTFail("\(file.name) uses \(pattern)…) — wrap the text in L(…) or use verbatim:")
             }
         }
+    }
+}
+
+final class AppLanguageTests: XCTestCase {
+    private static let resources = URL(fileURLWithPath: #filePath)
+        .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        .appendingPathComponent("Resources")
+
+    func testPickingALanguageSwitchesTheTranslation() throws {
+        let language = AppLanguage(base: try XCTUnwrap(Bundle(url: Self.resources)))
+        XCTAssertEqual(language.string("Recent activity"), "Recent activity")
+        language.set(.korean)
+        XCTAssertEqual(language.string("Recent activity"), "최근 활동")
+        XCTAssertEqual(language.locale.identifier, "ko_KR")
+        XCTAssertEqual(language.calendar.shortStandaloneWeekdaySymbols.first, "일")
+        language.set(.english)
+        XCTAssertEqual(language.string("Recent activity"), "Recent activity")
+        language.set(.system)
+        XCTAssertEqual(language.string("Recent activity"), "Recent activity")
+    }
+
+    func testOldSettingsFileDefaultsToSystemLanguage() throws {
+        let decoded = try JSONDecoder().decode(GeneralSettings.self, from: Data(#"{"showSlotNumber":true}"#.utf8))
+        XCTAssertEqual(decoded.language, .system)
+        var general = GeneralSettings()
+        general.language = .korean
+        let round = try JSONDecoder().decode(GeneralSettings.self, from: JSONEncoder().encode(general))
+        XCTAssertEqual(round.language, .korean)
     }
 }

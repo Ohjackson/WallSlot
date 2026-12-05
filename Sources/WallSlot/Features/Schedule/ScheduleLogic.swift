@@ -180,7 +180,7 @@ enum ScheduleLogic {
 
     /// The panel's schedule line, e.g. "Time rules · today 18:00 → 3".
     static func statusText(
-        settings: ScheduleSettings, plan: SchedulePlan?, now: Date, calendar: Calendar, locale: Locale = .autoupdatingCurrent
+        settings: ScheduleSettings, plan: SchedulePlan?, now: Date, calendar: Calendar, locale: Locale = AppLanguage.shared.locale
     ) -> String {
         let mode = settings.mode.title
         switch settings.mode {
@@ -199,7 +199,7 @@ enum ScheduleLogic {
     }
 
     /// "today 18:00", "tomorrow 08:00", or "Mon 08:00" further out.
-    static func boundaryText(_ date: Date, now: Date, calendar: Calendar, locale: Locale = .autoupdatingCurrent) -> String {
+    static func boundaryText(_ date: Date, now: Date, calendar: Calendar, locale: Locale = AppLanguage.shared.locale) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.calendar = calendar
