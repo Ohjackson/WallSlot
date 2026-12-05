@@ -39,7 +39,7 @@ struct SystemWallpaperPicker: View {
             }
         }
         .padding(16)
-        .frame(width: 560, height: 520)
+        .frame(width: 560, height: 640)
         .onAppear { wallpapers = SystemWallpapers.list() }
     }
 
