@@ -1,18 +1,15 @@
 import Foundation
 
-/// Settings owned by the Slots feature (`settings.json` → `slots`).
-/// Pattern for every feature settings struct: give each field a default and decode it with
+/// Settings owned by the Slots feature (`settings.json` → `slots`). Nothing to configure yet.
+/// Pattern for every settings struct: give each field a default and decode it with
 /// `c.value(.key, default:)`, so a file saved before the field existed still loads.
+/// Keys from older versions (such as `hotkeysEnabled`) are ignored.
 struct SlotsSettings: Codable, Equatable, Sendable {
-    /// ⌃⌥1…9 apply slots 1…9.
-    var hotkeysEnabled = true
-
     init() {}
-
-    private enum CodingKeys: String, CodingKey { case hotkeysEnabled }
-
-    init(from decoder: Decoder) throws {
-        let c = try decoder.container(keyedBy: CodingKeys.self)
-        hotkeysEnabled = c.value(.hotkeysEnabled, default: true)
+    init(from decoder: Decoder) throws {}
+    func encode(to encoder: Encoder) throws {
+        _ = encoder.container(keyedBy: NoKeys.self)
     }
+
+    private enum NoKeys: CodingKey {}
 }

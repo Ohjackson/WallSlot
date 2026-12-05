@@ -11,13 +11,9 @@ struct SlotsSettingsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                Toggle("Hotkeys ⌃⌥1 … ⌃⌥9", isOn: $settings.settings.slots.hotkeysEnabled)
-                Spacer()
-                Text("Click a picture to apply it. Drop an image file on a slot to set it.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
+            Text("Click a picture to apply it. Drop an image file on a slot to set it.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
 
             LazyVGrid(columns: columns, spacing: 6) {
                 ForEach(store.slots) { slot in
@@ -25,7 +21,6 @@ struct SlotsSettingsView: View {
                         slot: slot,
                         store: store,
                         isCurrent: store.currentSlot == slot.index,
-                        showsHotkey: settings.settings.slots.hotkeysEnabled,
                         onError: { errorMessage = $0 }
                     )
                 }
@@ -48,7 +43,6 @@ private struct SlotTile: View {
     let slot: Slot
     let store: SlotStore
     let isCurrent: Bool
-    let showsHotkey: Bool
     let onError: (String) -> Void
 
     @State private var isTargeted = false
@@ -79,12 +73,6 @@ private struct SlotTile: View {
 
             HStack(spacing: 4) {
                 Button("Choose…", action: choose)
-                Spacer(minLength: 0)
-                if showsHotkey {
-                    Text(SlotHotKeys.hint(forSlot: slot.index))
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
                 Spacer(minLength: 0)
                 Button("Clear") { store.clear(slot.index) }
                     .disabled(!slot.isFilled)

@@ -32,16 +32,7 @@ final class SlotsMenuSectionTests: XCTestCase {
         let items = SlotsMenuSection.items(store: store, settings: settings)
         XCTAssertEqual(items.map(\.title), ["2  Slot 2", "7  Ocean"])
         XCTAssertEqual(items.map(\.state), [.off, .on])
-        XCTAssertEqual(items.map(\.keyEquivalent), ["2", "7"])
-        XCTAssertTrue(items.allSatisfy { $0.keyEquivalentModifierMask == [.control, .option] })
         XCTAssertTrue(items.allSatisfy { $0.image?.size == ThumbnailGeometry.menuSize })
-    }
-
-    func testNoKeyHintWhenHotkeysOff() throws {
-        try store.setImage(try makeImage(in: dir), for: 1)
-        settings.settings.slots.hotkeysEnabled = false
-        let items = SlotsMenuSection.items(store: store, settings: settings)
-        XCTAssertEqual(items.map(\.keyEquivalent), [""])
     }
 
     func testClickingAppliesManually() throws {

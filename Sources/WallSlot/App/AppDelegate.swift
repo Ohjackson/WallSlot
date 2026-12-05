@@ -22,7 +22,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusMenu = StatusMenu(store: store, settings: settings) { [weak self] in
             self?.settingsWindow.show()
         }
-        HotKeyCenter.start(store: store, settings: settings, session: session)
         LockWatcher.start(store: store, settings: settings, session: session)
         ScheduleEngine.start(store: store, settings: settings, session: session)
     }

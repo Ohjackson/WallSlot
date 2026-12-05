@@ -1,7 +1,7 @@
 import ServiceManagement
 import SwiftUI
 
-/// General tab: launch at login, hotkeys on/off, the Spaces note and about.
+/// General tab: launch at login, the slot number option, the Spaces note and about.
 struct GeneralSettingsView: View {
     @Bindable var settings: SettingsStore
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
@@ -19,7 +19,6 @@ struct GeneralSettingsView: View {
                 if let loginError {
                     Text(loginError).font(.caption).foregroundStyle(.red)
                 }
-                Toggle("Hotkeys ⌃⌥1 … ⌃⌥9", isOn: $settings.settings.slots.hotkeysEnabled)
                 Toggle("Show the current slot number in the menu bar", isOn: $settings.settings.general.showSlotNumber)
             }
             Section {

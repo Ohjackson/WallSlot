@@ -5,26 +5,24 @@ final class AppSettingsTests: XCTestCase {
     func testEmptyFileUsesDefaults() throws {
         let settings = try JSONDecoder().decode(AppSettings.self, from: Data("{}".utf8))
         XCTAssertEqual(settings, AppSettings())
-        XCTAssertTrue(settings.slots.hotkeysEnabled)
         XCTAssertFalse(settings.general.showSlotNumber)
     }
 
     func testMissingAndUnknownKeysAreTolerated() throws {
         let json = #"{ "slots": {}, "general": { "showSlotNumber": true, "future": 1 }, "weather": { "on": true } }"#
         let settings = try JSONDecoder().decode(AppSettings.self, from: Data(json.utf8))
-        XCTAssertTrue(settings.slots.hotkeysEnabled)
         XCTAssertTrue(settings.general.showSlotNumber)
     }
 
     func testWrongTypeFallsBackToDefault() throws {
-        let json = #"{ "slots": { "hotkeysEnabled": "yes" } }"#
+        let json = #"{ "general": { "showSlotNumber": "yes" }, "slots": { "hotkeysEnabled": false } }"#
         let settings = try JSONDecoder().decode(AppSettings.self, from: Data(json.utf8))
-        XCTAssertTrue(settings.slots.hotkeysEnabled)
+        XCTAssertFalse(settings.general.showSlotNumber)
+        XCTAssertEqual(settings, AppSettings())
     }
 
     func testRoundTrip() throws {
         var settings = AppSettings()
-        settings.slots.hotkeysEnabled = false
         settings.general.showSlotNumber = true
         let data = try JSONEncoder().encode(settings)
         XCTAssertEqual(try JSONDecoder().decode(AppSettings.self, from: data), settings)

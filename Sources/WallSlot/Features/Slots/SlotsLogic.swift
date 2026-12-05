@@ -1,57 +1,11 @@
 import AppKit
-import Carbon.HIToolbox
 import UniformTypeIdentifiers
-
-/// ⌃⌥1…9: which key belongs to which slot. Pure, so it can be tested without registering anything.
-enum SlotHotKeys {
-    /// Four-char signature for WallSlot's Carbon hotkey ids ("WSlt").
-    static let signature: OSType = 0x5753_6C74
-
-    /// Carbon modifier flags for ⌃⌥.
-    static let carbonModifiers = UInt32(controlKey | optionKey)
-
-    /// The same modifiers as a menu key-equivalent mask.
-    static let menuModifiers: NSEvent.ModifierFlags = [.control, .option]
-
-    /// Virtual key codes of the number row keys 1…9 (US layout positions).
-    private static let keyCodes: [Int: UInt32] = [
-        1: UInt32(kVK_ANSI_1), 2: UInt32(kVK_ANSI_2), 3: UInt32(kVK_ANSI_3),
-        4: UInt32(kVK_ANSI_4), 5: UInt32(kVK_ANSI_5), 6: UInt32(kVK_ANSI_6),
-        7: UInt32(kVK_ANSI_7), 8: UInt32(kVK_ANSI_8), 9: UInt32(kVK_ANSI_9),
-    ]
-
-    static func keyCode(forSlot slot: Int) -> UInt32? {
-        keyCodes[slot]
-    }
-
-    static func slot(forKeyCode keyCode: UInt32) -> Int? {
-        keyCodes.first { $0.value == keyCode }?.key
-    }
-
-    /// The hotkey id registered for a slot: the slot number itself.
-    static func hotKeyID(forSlot slot: Int) -> UInt32? {
-        Slot.range.contains(slot) ? UInt32(slot) : nil
-    }
-
-    /// The slot a fired hotkey stands for, or nil if the id is not one of ours.
-    static func slot(forHotKeyID id: UInt32, signature: OSType) -> Int? {
-        guard signature == Self.signature, Slot.range.contains(Int(id)) else { return nil }
-        return Int(id)
-    }
-
-    /// Hint shown in Settings, e.g. "⌃⌥3".
-    static func hint(forSlot slot: Int) -> String {
-        "⌃⌥\(slot)"
-    }
-}
 
 /// What the Slots menu section shows, decided without AppKit.
 struct SlotMenuEntry: Equatable {
     var index: Int
     var title: String
     var isCurrent: Bool
-    /// "1"…"9" when hotkeys are on (shown with ⌃⌥), otherwise empty.
-    var keyEquivalent: String
     var imageFileName: String
 }
 
@@ -64,7 +18,7 @@ enum SlotsMenuLogic {
     }
 
     /// Filled slots in order. An empty result means the menu shows `emptyHint`.
-    static func entries(slots: [Slot], current: Int?, hotkeysEnabled: Bool) -> [SlotMenuEntry] {
+    static func entries(slots: [Slot], current: Int?) -> [SlotMenuEntry] {
         slots
             .filter(\.isFilled)
             .sorted { $0.index < $1.index }
@@ -73,7 +27,6 @@ enum SlotsMenuLogic {
                     index: slot.index,
                     title: title(for: slot),
                     isCurrent: slot.index == current,
-                    keyEquivalent: hotkeysEnabled ? String(slot.index) : "",
                     imageFileName: slot.imageFileName ?? ""
                 )
             }

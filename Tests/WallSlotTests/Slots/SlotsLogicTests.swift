@@ -1,51 +1,5 @@
-import Carbon.HIToolbox
 import XCTest
 @testable import WallSlot
-
-final class SlotHotKeysTests: XCTestCase {
-    func testEverySlotHasADistinctNumberKey() {
-        let codes = Slot.range.compactMap { SlotHotKeys.keyCode(forSlot: $0) }
-        XCTAssertEqual(codes.count, 9)
-        XCTAssertEqual(Set(codes).count, 9)
-        XCTAssertEqual(SlotHotKeys.keyCode(forSlot: 1), UInt32(kVK_ANSI_1))
-        XCTAssertEqual(SlotHotKeys.keyCode(forSlot: 9), UInt32(kVK_ANSI_9))
-    }
-
-    func testKeyCodeRoundTrip() {
-        for slot in Slot.range {
-            let code = SlotHotKeys.keyCode(forSlot: slot)!
-            XCTAssertEqual(SlotHotKeys.slot(forKeyCode: code), slot)
-        }
-        XCTAssertNil(SlotHotKeys.slot(forKeyCode: UInt32(kVK_ANSI_0)))
-    }
-
-    func testNoKeyOutsideRange() {
-        XCTAssertNil(SlotHotKeys.keyCode(forSlot: 0))
-        XCTAssertNil(SlotHotKeys.keyCode(forSlot: 10))
-        XCTAssertNil(SlotHotKeys.hotKeyID(forSlot: 0))
-        XCTAssertNil(SlotHotKeys.hotKeyID(forSlot: 10))
-    }
-
-    func testHotKeyIDMapsBackToSlot() {
-        for slot in Slot.range {
-            let id = SlotHotKeys.hotKeyID(forSlot: slot)!
-            XCTAssertEqual(SlotHotKeys.slot(forHotKeyID: id, signature: SlotHotKeys.signature), slot)
-        }
-    }
-
-    func testForeignOrBadHotKeyIDsAreIgnored() {
-        XCTAssertNil(SlotHotKeys.slot(forHotKeyID: 3, signature: 0x1234_5678))
-        XCTAssertNil(SlotHotKeys.slot(forHotKeyID: 0, signature: SlotHotKeys.signature))
-        XCTAssertNil(SlotHotKeys.slot(forHotKeyID: 10, signature: SlotHotKeys.signature))
-    }
-
-    func testModifiersAreControlOption() {
-        XCTAssertEqual(SlotHotKeys.carbonModifiers, UInt32(controlKey | optionKey))
-        XCTAssertEqual(SlotHotKeys.menuModifiers, [.control, .option])
-        XCTAssertEqual(SlotHotKeys.signature, "WSlt".utf8.reduce(0) { $0 << 8 | OSType($1) })
-        XCTAssertEqual(SlotHotKeys.hint(forSlot: 3), "⌃⌥3")
-    }
-}
 
 final class SlotsMenuLogicTests: XCTestCase {
     func testTitleUsesTwoSpacesAndDisplayName() {
@@ -59,24 +13,16 @@ final class SlotsMenuLogicTests: XCTestCase {
             Slot(index: 2),
             Slot(index: 1, name: "", imageFileName: "1-b.jpg"),
         ]
-        let entries = SlotsMenuLogic.entries(slots: slots, current: 5, hotkeysEnabled: true)
+        let entries = SlotsMenuLogic.entries(slots: slots, current: 5)
         XCTAssertEqual(entries.map(\.index), [1, 5])
         XCTAssertEqual(entries.map(\.title), ["1  Slot 1", "5  Ocean"])
         XCTAssertEqual(entries.map(\.isCurrent), [false, true])
-        XCTAssertEqual(entries.map(\.keyEquivalent), ["1", "5"])
         XCTAssertEqual(entries.map(\.imageFileName), ["1-b.jpg", "5-a.png"])
-    }
-
-    func testNoKeyEquivalentWhenHotkeysOff() {
-        let slots = [Slot(index: 3, imageFileName: "3.png")]
-        let entries = SlotsMenuLogic.entries(slots: slots, current: nil, hotkeysEnabled: false)
-        XCTAssertEqual(entries.map(\.keyEquivalent), [""])
-        XCTAssertEqual(entries.map(\.isCurrent), [false])
     }
 
     func testEmptyWhenNothingFilled() {
         let slots = Slot.range.map { Slot(index: $0) }
-        XCTAssertTrue(SlotsMenuLogic.entries(slots: slots, current: nil, hotkeysEnabled: true).isEmpty)
+        XCTAssertTrue(SlotsMenuLogic.entries(slots: slots, current: nil).isEmpty)
     }
 }
 
