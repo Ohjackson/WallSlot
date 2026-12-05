@@ -17,7 +17,7 @@ final class SettingsWindow {
         if window == nil {
             let controller = NSHostingController(rootView: SettingsRootView(store: store, settings: settings))
             let window = NSWindow(contentViewController: controller)
-            window.title = "WallSlot Settings"
+            window.title = L("WallSlot Settings")
             window.styleMask = [.titled, .closable, .miniaturizable]
             window.isReleasedWhenClosed = false
             window.setContentSize(NSSize(width: 620, height: 520))
@@ -36,13 +36,13 @@ struct SettingsRootView: View {
     var body: some View {
         TabView {
             SlotsSettingsView(store: store, settings: settings)
-                .tabItem { Label("Slots", systemImage: "square.grid.3x3") }
+                .tabItem { Label(L("Slots"), systemImage: "square.grid.3x3") }
             LockSettingsView(store: store, settings: settings)
-                .tabItem { Label("Lock", systemImage: "lock") }
+                .tabItem { Label(L("Lock"), systemImage: "lock") }
             ScheduleSettingsView(store: store, settings: settings)
-                .tabItem { Label("Schedule", systemImage: "clock") }
+                .tabItem { Label(L("Schedule"), systemImage: "clock") }
             GeneralSettingsView(settings: settings)
-                .tabItem { Label("General", systemImage: "gearshape") }
+                .tabItem { Label(L("General"), systemImage: "gearshape") }
         }
         .padding(20)
         .frame(width: 620, height: 520)

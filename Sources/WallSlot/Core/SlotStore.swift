@@ -87,8 +87,7 @@ final class SlotStore {
 
     private func record(slot: Int?, reason: ApplyReason) {
         let date = now()
-        session.lastApply = AppliedChange(slot: slot, reason: reason, date: date)
-        if reason == .manual { session.lastManualChange = date }
+        session.record(AppliedChange(slot: slot, reason: reason, date: date))
     }
 
     /// A display was connected: give it the current slot too.

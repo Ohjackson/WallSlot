@@ -13,10 +13,12 @@ struct Slot: Codable, Equatable, Identifiable, Sendable {
     var id: Int { index }
     var isFilled: Bool { imageFileName != nil }
 
+    /// The user's name, trimmed; empty when there is none.
+    var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
+
     /// Name for menus: the user's name, or "Slot N" when it is blank.
     var displayName: String {
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? "Slot \(index)" : trimmed
+        trimmedName.isEmpty ? L("Slot %d", index) : trimmedName
     }
 
     init(index: Int, name: String = "", imageFileName: String? = nil) {

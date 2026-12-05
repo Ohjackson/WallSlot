@@ -288,37 +288,44 @@ final class ScheduleStatusTextTests: XCTestCase {
     func testStatusLines() {
         let now = c.date("2026-12-05 12:00")
         var settings = ScheduleSettings()
-        XCTAssertEqual(ScheduleLogic.statusText(settings: settings, plan: nil, now: now, calendar: c.calendar), "Schedule: Off")
+        XCTAssertEqual(ScheduleLogic.statusText(settings: settings, plan: nil, now: now, calendar: c.calendar), "Off")
 
         settings.mode = .timeRules
         XCTAssertEqual(ScheduleLogic.statusText(settings: settings, plan: nil, now: now, calendar: c.calendar),
-                       "Schedule: Time rules · no rules")
+                       "Time rules · no rules yet")
 
         settings.rules = [TimeRule(hour: 18, minute: 0, slot: 3), TimeRule(hour: 7, minute: 0, slot: 1)]
         var plan = ScheduleLogic.plan(for: settings, filledSlots: nil, at: now, calendar: c.calendar)
         XCTAssertEqual(ScheduleLogic.statusText(settings: settings, plan: plan, now: now, calendar: c.calendar),
-                       "Schedule: Time rules · next 18:00 → 3")
+                       "Time rules · today 18:00 → 3")
         let evening = c.date("2026-12-05 19:00")
         plan = ScheduleLogic.plan(for: settings, filledSlots: nil, at: evening, calendar: c.calendar)
         XCTAssertEqual(ScheduleLogic.statusText(settings: settings, plan: plan, now: evening, calendar: c.calendar),
-                       "Schedule: Time rules · next tomorrow 07:00 → 1")
+                       "Time rules · tomorrow 07:00 → 1")
 
         settings.paused = true
         XCTAssertEqual(ScheduleLogic.statusText(settings: settings, plan: plan, now: evening, calendar: c.calendar),
-                       "Schedule: Time rules · paused")
+                       "Time rules · paused")
 
         settings.paused = false
         settings.mode = .rotation
         XCTAssertEqual(ScheduleLogic.statusText(settings: settings, plan: nil, now: now, calendar: c.calendar),
-                       "Schedule: Rotation · no slots chosen")
+                       "Rotation · no slots chosen")
         settings.rotation = RotationSettings(intervalMinutes: 30, slots: [4], shuffle: false)
         plan = ScheduleLogic.plan(for: settings, filledSlots: nil, at: c.date("2026-12-05 12:10"), calendar: c.calendar)
         XCTAssertEqual(ScheduleLogic.statusText(settings: settings, plan: plan, now: now, calendar: c.calendar),
-                       "Schedule: Rotation · next 12:30 → 4")
+                       "Rotation · today 12:30 → 4")
     }
 
     func testBoundaryTextFurtherOutShowsWeekday() {
         let now = c.date("2026-12-05 12:00") // Saturday
-        XCTAssertEqual(ScheduleLogic.boundaryText(c.date("2026-12-07 08:00"), now: now, calendar: c.calendar), "Mon 08:00")
+        XCTAssertEqual(
+            ScheduleLogic.boundaryText(c.date("2026-12-07 08:00"), now: now, calendar: c.calendar, locale: Locale(identifier: "en_US_POSIX")),
+            "Mon 08:00"
+        )
+        XCTAssertEqual(
+            ScheduleLogic.boundaryText(c.date("2026-12-07 08:00"), now: now, calendar: c.calendar, locale: Locale(identifier: "ko_KR")),
+            "월 08:00"
+        )
     }
 }

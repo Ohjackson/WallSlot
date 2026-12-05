@@ -1,35 +1,21 @@
 import AppKit
 import UniformTypeIdentifiers
 
-/// What the Slots menu section shows, decided without AppKit.
-struct SlotMenuEntry: Equatable {
+/// One slot as the panel's 3×3 grid shows it, decided without SwiftUI.
+struct SlotTileModel: Equatable, Identifiable {
     var index: Int
     var title: String
+    var isFilled: Bool
     var isCurrent: Bool
-    var imageFileName: String
+    var id: Int { index }
 }
 
-enum SlotsMenuLogic {
-    static let emptyHint = "No slots yet — choose images in Settings"
-
-    /// "1  Mountain" (two spaces), or "1  Slot 1" for a blank name.
-    static func title(for slot: Slot) -> String {
-        "\(slot.index)  \(slot.displayName)"
-    }
-
-    /// Filled slots in order. An empty result means the menu shows `emptyHint`.
-    static func entries(slots: [Slot], current: Int?) -> [SlotMenuEntry] {
+enum SlotsPanelLogic {
+    /// All nine slots in order, filled or not.
+    static func tiles(slots: [Slot], current: Int?) -> [SlotTileModel] {
         slots
-            .filter(\.isFilled)
             .sorted { $0.index < $1.index }
-            .map { slot in
-                SlotMenuEntry(
-                    index: slot.index,
-                    title: title(for: slot),
-                    isCurrent: slot.index == current,
-                    imageFileName: slot.imageFileName ?? ""
-                )
-            }
+            .map { SlotTileModel(index: $0.index, title: $0.displayName, isFilled: $0.isFilled, isCurrent: $0.index == current) }
     }
 }
 
@@ -51,8 +37,10 @@ enum SlotImageFiles {
 
 /// Geometry for thumbnails: fill a box, crop the overflow, and decode no more pixels than needed.
 enum ThumbnailGeometry {
-    /// Menu thumbnail: 24×16 pt (wallpapers are wide, so a wide box crops less).
-    static let menuSize = CGSize(width: 24, height: 16)
+    /// Panel grid thumbnail (wallpapers are wide, so a wide box crops less).
+    static let panelSize = CGSize(width: 104, height: 58)
+    /// The current wallpaper in the panel header.
+    static let headerSize = CGSize(width: 56, height: 36)
     /// Settings tile thumbnail.
     static let tileSize = CGSize(width: 168, height: 66)
 

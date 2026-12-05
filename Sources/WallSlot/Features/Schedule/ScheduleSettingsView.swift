@@ -10,17 +10,17 @@ struct ScheduleSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Picker("Mode", selection: schedule.mode) {
+                Picker(L("Mode"), selection: schedule.mode) {
                     ForEach(ScheduleSettings.Mode.allCases, id: \.self) { mode in
                         Text(mode.title).tag(mode)
                     }
                 }
                 .pickerStyle(.segmented)
                 if settings.settings.schedule.mode != .off {
-                    Toggle("Pause schedule", isOn: schedule.paused)
+                    Toggle(L("Pause schedule"), isOn: schedule.paused)
                 }
             } footer: {
-                Text("A manual slot change holds until the next scheduled change.")
+                Text(L("A manual slot change holds until the next scheduled change."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -47,7 +47,7 @@ private struct TimeRulesEditor: View {
     var body: some View {
         Section {
             if rules.isEmpty {
-                Text("No rules yet.")
+                Text(L("No rules yet."))
                     .foregroundStyle(.secondary)
             }
             ForEach($rules) { $rule in
@@ -55,11 +55,11 @@ private struct TimeRulesEditor: View {
                     rules.removeAll { $0.id == rule.id }
                 }
             }
-            Button("Add Rule", systemImage: "plus", action: addRule)
+            Button(L("Add Rule"), systemImage: "plus", action: addRule)
         } header: {
-            Text("Time rules")
+            Text(L("Time rules"))
         } footer: {
-            Text("The rule with the latest time not after now is active. No days selected means every day.")
+            Text(L("The rule with the latest time not after now is active. No days selected means every day."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -79,7 +79,7 @@ private struct TimeRuleRow: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            DatePicker("Time", selection: time, displayedComponents: .hourAndMinute)
+            DatePicker(L("Time"), selection: time, displayedComponents: .hourAndMinute)
                 .labelsHidden()
                 .datePickerStyle(.field)
             Image(systemName: "arrow.right")
@@ -93,7 +93,7 @@ private struct TimeRuleRow: View {
                     .foregroundStyle(.secondary)
             }
             .buttonStyle(.plain)
-            .help("Remove rule")
+            .help(L("Remove rule"))
         }
     }
 
@@ -115,9 +115,9 @@ private struct SlotPicker: View {
     @Binding var slot: Int
 
     var body: some View {
-        Picker("Slot", selection: $slot) {
+        Picker(L("Slot"), selection: $slot) {
             ForEach(store.slots) { item in
-                Text(item.isFilled ? "\(item.index)  \(item.displayName)" : "\(item.index)  \(item.displayName) (empty)")
+                Text(item.isFilled ? "\(item.index)  \(item.displayName)" : L("%@ (empty)", "\(item.index)  \(item.displayName)"))
                     .tag(item.index)
             }
         }
@@ -128,7 +128,8 @@ private struct SlotPicker: View {
 /// Seven small toggles, Sunday first (Calendar weekday numbers 1…7).
 private struct WeekdayToggles: View {
     @Binding var weekdays: [Int]
-    private static let names = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]
+    /// Localized short names, Sunday first ("Sun" … / "일" …).
+    private static var names: [String] { Calendar.autoupdatingCurrent.shortStandaloneWeekdaySymbols }
 
     var body: some View {
         HStack(spacing: 2) {
@@ -138,7 +139,7 @@ private struct WeekdayToggles: View {
                     .controlSize(.small)
             }
         }
-        .help("No days selected means every day")
+        .help(L("No days selected means every day"))
     }
 
     private func binding(for day: Int) -> Binding<Bool> {
@@ -159,34 +160,34 @@ private struct RotationEditor: View {
     @Binding var rotation: RotationSettings
 
     var body: some View {
-        Section("Rotation") {
+        Section(L("Rotation")) {
             HStack {
-                Text("Every")
-                TextField("Minutes", value: $rotation.intervalMinutes, format: .number)
+                Text(L("Every"))
+                TextField(L("Minutes"), value: $rotation.intervalMinutes, format: .number)
                     .labelsHidden()
                     .frame(width: 60)
                     .multilineTextAlignment(.trailing)
-                Stepper("Minutes", value: $rotation.intervalMinutes, in: RotationSettings.intervalRange, step: 5)
+                Stepper(L("Minutes"), value: $rotation.intervalMinutes, in: RotationSettings.intervalRange, step: 5)
                     .labelsHidden()
-                Text("minutes")
+                Text(L("minutes"))
                 Spacer()
-                Text("5 – 720")
+                Text(verbatim: "5 – 720")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            Toggle("Shuffle", isOn: $rotation.shuffle)
+            Toggle(L("Shuffle"), isOn: $rotation.shuffle)
         }
         Section {
             ForEach(store.slots) { slot in
                 Toggle(isOn: binding(for: slot.index)) {
-                    Text(slot.isFilled ? "\(slot.index)  \(slot.displayName)" : "\(slot.index)  \(slot.displayName) (empty)")
+                    Text(slot.isFilled ? "\(slot.index)  \(slot.displayName)" : L("%@ (empty)", "\(slot.index)  \(slot.displayName)"))
                 }
                 .toggleStyle(.checkbox)
             }
         } header: {
-            Text("Slots")
+            Text(L("Slots"))
         } footer: {
-            Text("Empty slots are skipped.")
+            Text(L("Empty slots are skipped."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }

@@ -129,3 +129,30 @@ final class SlotStoreTests: XCTestCase {
         XCTAssertEqual(Slot(index: 2, name: "  Mountain ").displayName, "Mountain")
     }
 }
+
+@MainActor
+final class SessionHistoryTests: XCTestCase {
+    func testApplyAndRestoreAreRecordedNewestFirst() throws {
+        let dir = try makeTempDirectory(self)
+        let session = SessionState()
+        let store = SlotStore(directory: dir, wallpaper: FakeWallpaper(), session: session)
+        try store.setImage(try makeImage(in: dir), for: 1)
+        try store.setImage(try makeImage(in: dir, name: "b.png"), for: 2)
+        store.apply(1, reason: .manual)
+        let before = store.snapshot()
+        store.apply(2, reason: .lock)
+        store.restore(before)
+        XCTAssertEqual(session.history.map(\.reason), [.unlock, .lock, .manual])
+        XCTAssertEqual(session.history.map(\.slot), [1, 2, 1])
+        XCTAssertEqual(session.lastApply, session.history.first)
+    }
+
+    func testHistoryIsCapped() {
+        let session = SessionState()
+        for i in 0..<(SessionState.historyLimit + 5) {
+            session.record(AppliedChange(slot: 1, reason: .schedule, date: Date(timeIntervalSince1970: Double(i))))
+        }
+        XCTAssertEqual(session.history.count, SessionState.historyLimit)
+        XCTAssertEqual(session.history.first?.date, Date(timeIntervalSince1970: Double(SessionState.historyLimit + 4)))
+    }
+}

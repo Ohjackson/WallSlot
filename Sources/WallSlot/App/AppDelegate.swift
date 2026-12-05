@@ -15,14 +15,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let wallpaper = WallpaperService()
     private(set) lazy var store = SlotStore(wallpaper: wallpaper, session: session)
 
-    private var statusMenu: StatusMenu?
+    private var statusPanel: StatusPanelController?
     private lazy var settingsWindow = SettingsWindow(store: store, settings: settings)
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        statusMenu = StatusMenu(store: store, settings: settings) { [weak self] in
+        statusPanel = StatusPanelController(store: store, settings: settings, session: session) { [weak self] in
             self?.settingsWindow.show()
         }
         LockWatcher.start(store: store, settings: settings, session: session)
         ScheduleEngine.start(store: store, settings: settings, session: session)
+        // `--args -WallSlotShowPanel YES` opens the panel right away, for screenshots and checking the layout.
+        if UserDefaults.standard.bool(forKey: "WallSlotShowPanel") {
+            DispatchQueue.main.async { [weak self] in self?.statusPanel?.showPanel() }
+        }
     }
 }

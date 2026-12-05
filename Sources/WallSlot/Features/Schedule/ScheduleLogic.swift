@@ -178,37 +178,40 @@ enum ScheduleLogic {
 
     // MARK: Status text
 
-    /// The menu's status line, e.g. "Schedule: Time rules · next 18:00 → 3".
-    static func statusText(settings: ScheduleSettings, plan: SchedulePlan?, now: Date, calendar: Calendar) -> String {
-        let prefix = "Schedule: \(settings.mode.title)"
+    /// The panel's schedule line, e.g. "Time rules · today 18:00 → 3".
+    static func statusText(
+        settings: ScheduleSettings, plan: SchedulePlan?, now: Date, calendar: Calendar, locale: Locale = .autoupdatingCurrent
+    ) -> String {
+        let mode = settings.mode.title
         switch settings.mode {
         case .off:
-            return prefix
+            return mode
         case .timeRules where settings.rules.isEmpty:
-            return "\(prefix) · no rules"
+            return L("%@ · no rules yet", mode)
         case .rotation where plan == nil:
-            return "\(prefix) · no slots chosen"
+            return L("%@ · no slots chosen", mode)
         default:
             break
         }
-        if settings.paused { return "\(prefix) · paused" }
-        guard let plan else { return prefix }
-        return "\(prefix) · next \(boundaryText(plan.nextBoundary, now: now, calendar: calendar)) → \(plan.nextSlot)"
+        if settings.paused { return L("%@ · paused", mode) }
+        guard let plan else { return mode }
+        return L("%@ · %@ → %d", mode, boundaryText(plan.nextBoundary, now: now, calendar: calendar, locale: locale), plan.nextSlot)
     }
 
-    /// "18:00" today, "tomorrow 08:00", or "Mon 08:00" further out.
-    static func boundaryText(_ date: Date, now: Date, calendar: Calendar) -> String {
+    /// "today 18:00", "tomorrow 08:00", or "Mon 08:00" further out.
+    static func boundaryText(_ date: Date, now: Date, calendar: Calendar, locale: Locale = .autoupdatingCurrent) -> String {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.calendar = calendar
         formatter.timeZone = calendar.timeZone
         formatter.dateFormat = "HH:mm"
         let time = formatter.string(from: date)
-        if calendar.isDate(date, inSameDayAs: now) { return time }
+        if calendar.isDate(date, inSameDayAs: now) { return L("today %@", time) }
         if let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now)),
            calendar.isDate(date, inSameDayAs: tomorrow) {
-            return "tomorrow \(time)"
+            return L("tomorrow %@", time)
         }
+        formatter.locale = locale
         formatter.dateFormat = "EEE"
         return "\(formatter.string(from: date)) \(time)"
     }

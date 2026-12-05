@@ -11,7 +11,7 @@ struct SlotsSettingsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Click a picture to apply it. Drop an image file on a slot to set it.")
+            Text(L("Click a picture to apply it. Drop an image file on a slot to set it."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
 
@@ -60,21 +60,21 @@ private struct SlotTile: View {
                             .symbolRenderingMode(.palette)
                             .foregroundStyle(.white, Color.accentColor)
                             .padding(4)
-                            .accessibilityLabel("Current")
+                            .accessibilityLabel(L("Current"))
                     }
                 }
                 .contentShape(Rectangle())
                 .onTapGesture { slot.isFilled ? apply() : choose() }
-                .help(slot.isFilled ? "Apply \(slot.displayName)" : "Choose an image for slot \(slot.index)")
+                .help(slot.isFilled ? L("Apply %@", slot.displayName) : L("Choose a picture for slot %d", slot.index))
 
-            TextField("Slot \(slot.index)", text: nameBinding)
+            TextField(L("Slot %d", slot.index), text: nameBinding)
                 .textFieldStyle(.roundedBorder)
                 .controlSize(.small)
 
             HStack(spacing: 4) {
-                Button("Choose…", action: choose)
+                Button(L("Choose…"), action: choose)
                 Spacer(minLength: 0)
-                Button("Clear") { store.clear(slot.index) }
+                Button(L("Clear")) { store.clear(slot.index) }
                     .disabled(!slot.isFilled)
             }
             .controlSize(.small)
@@ -109,7 +109,7 @@ private struct SlotTile: View {
                 .overlay {
                     VStack(spacing: 2) {
                         Image(systemName: slot.isFilled ? "exclamationmark.triangle" : "photo.badge.plus")
-                        Text(slot.isFilled ? "Image missing" : "Drop or click")
+                        Text(slot.isFilled ? L("Picture missing") : L("Drop or click"))
                             .font(.caption2)
                     }
                     .foregroundStyle(.secondary)
@@ -118,7 +118,7 @@ private struct SlotTile: View {
     }
 
     private var numberBadge: some View {
-        Text("\(slot.index)")
+        Text(verbatim: "\(slot.index)")
             .font(.caption.weight(.semibold).monospacedDigit())
             .foregroundStyle(.white)
             .frame(minWidth: 16, minHeight: 16)
@@ -136,7 +136,7 @@ private struct SlotTile: View {
 
     private func apply() {
         if !store.apply(slot.index, reason: .manual) {
-            onError("Could not apply \(slot.displayName).")
+            onError(L("Could not apply %@.", slot.displayName))
         }
     }
 
@@ -146,8 +146,8 @@ private struct SlotTile: View {
         panel.allowsMultipleSelection = false
         panel.canChooseDirectories = false
         panel.canChooseFiles = true
-        panel.message = "Choose a PNG, JPEG or HEIC image for slot \(slot.index)."
-        panel.prompt = "Choose"
+        panel.message = L("Choose a PNG, JPEG or HEIC picture for slot %d.", slot.index)
+        panel.prompt = L("Choose")
         guard panel.runModal() == .OK, let url = panel.url else { return }
         setImage(url)
     }
@@ -156,7 +156,7 @@ private struct SlotTile: View {
         do {
             try store.setImage(url, for: slot.index)
         } catch {
-            onError("Could not use \(url.lastPathComponent): \(error.localizedDescription)")
+            onError(L("Could not use %@: %@", url.lastPathComponent, error.localizedDescription))
         }
     }
 }

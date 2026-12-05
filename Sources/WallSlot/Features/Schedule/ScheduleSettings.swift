@@ -8,9 +8,9 @@ struct ScheduleSettings: Codable, Equatable, Sendable {
 
         var title: String {
             switch self {
-            case .off: "Off"
-            case .timeRules: "Time rules"
-            case .rotation: "Rotation"
+            case .off: L("Off")
+            case .timeRules: L("Time rules")
+            case .rotation: L("Rotation")
             }
         }
     }

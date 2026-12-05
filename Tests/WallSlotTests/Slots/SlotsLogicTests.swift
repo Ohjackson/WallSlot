@@ -1,28 +1,20 @@
 import XCTest
 @testable import WallSlot
 
-final class SlotsMenuLogicTests: XCTestCase {
-    func testTitleUsesTwoSpacesAndDisplayName() {
-        XCTAssertEqual(SlotsMenuLogic.title(for: Slot(index: 1, name: "Mountain")), "1  Mountain")
-        XCTAssertEqual(SlotsMenuLogic.title(for: Slot(index: 4, name: "   ")), "4  Slot 4")
+final class SlotsPanelLogicTests: XCTestCase {
+    func testAllNineTilesInOrderWithCurrentMarked() {
+        let slots = [Slot(index: 5, name: "Ocean", imageFileName: "5-a.png")] + (1...9).filter { $0 != 5 }.map { Slot(index: $0) }.reversed()
+        let tiles = SlotsPanelLogic.tiles(slots: slots, current: 5)
+        XCTAssertEqual(tiles.map(\.index), Array(1...9))
+        XCTAssertEqual(tiles.filter(\.isFilled).map(\.index), [5])
+        XCTAssertEqual(tiles.filter(\.isCurrent).map(\.index), [5])
+        XCTAssertEqual(tiles[4].title, "Ocean")
+        XCTAssertEqual(tiles[0].title, "Slot 1")
     }
 
-    func testEntriesListOnlyFilledSlotsInOrder() {
-        let slots = [
-            Slot(index: 5, name: "Ocean", imageFileName: "5-a.png"),
-            Slot(index: 2),
-            Slot(index: 1, name: "", imageFileName: "1-b.jpg"),
-        ]
-        let entries = SlotsMenuLogic.entries(slots: slots, current: 5)
-        XCTAssertEqual(entries.map(\.index), [1, 5])
-        XCTAssertEqual(entries.map(\.title), ["1  Slot 1", "5  Ocean"])
-        XCTAssertEqual(entries.map(\.isCurrent), [false, true])
-        XCTAssertEqual(entries.map(\.imageFileName), ["1-b.jpg", "5-a.png"])
-    }
-
-    func testEmptyWhenNothingFilled() {
-        let slots = Slot.range.map { Slot(index: $0) }
-        XCTAssertTrue(SlotsMenuLogic.entries(slots: slots, current: nil).isEmpty)
+    func testNoCurrentWhenNothingApplied() {
+        let tiles = SlotsPanelLogic.tiles(slots: Slot.range.map { Slot(index: $0) }, current: nil)
+        XCTAssertFalse(tiles.contains(where: \.isCurrent))
     }
 }
 
@@ -58,8 +50,9 @@ final class SlotImageFilesTests: XCTestCase {
 }
 
 final class ThumbnailGeometryTests: XCTestCase {
-    func testMenuThumbnailIsSmall() {
-        XCTAssertTrue((16...18).contains(ThumbnailGeometry.menuSize.height))
+    func testThreePanelTilesFitThePanel() {
+        let grid = ThumbnailGeometry.panelSize.width * 3 + 8 * 2
+        XCTAssertLessThanOrEqual(grid, PanelMetrics.width - PanelMetrics.padding * 2)
     }
 
     func testCropKeepsBoxAspectAndCenters() {
@@ -105,9 +98,9 @@ final class ThumbnailGeometryTests: XCTestCase {
     }
 
     func testCacheKeyDependsOnFileAndSize() {
-        let a = ThumbnailGeometry.cacheKey(fileName: "1-a.png", size: ThumbnailGeometry.menuSize, scale: 2)
-        XCTAssertNotEqual(a, ThumbnailGeometry.cacheKey(fileName: "1-b.png", size: ThumbnailGeometry.menuSize, scale: 2))
+        let a = ThumbnailGeometry.cacheKey(fileName: "1-a.png", size: ThumbnailGeometry.panelSize, scale: 2)
+        XCTAssertNotEqual(a, ThumbnailGeometry.cacheKey(fileName: "1-b.png", size: ThumbnailGeometry.panelSize, scale: 2))
         XCTAssertNotEqual(a, ThumbnailGeometry.cacheKey(fileName: "1-a.png", size: ThumbnailGeometry.tileSize, scale: 2))
-        XCTAssertEqual(a, ThumbnailGeometry.cacheKey(fileName: "1-a.png", size: ThumbnailGeometry.menuSize, scale: 2))
+        XCTAssertEqual(a, ThumbnailGeometry.cacheKey(fileName: "1-a.png", size: ThumbnailGeometry.panelSize, scale: 2))
     }
 }

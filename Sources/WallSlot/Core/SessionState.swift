@@ -33,6 +33,18 @@ final class SessionState {
     var lastManualChange: Date?
     var lastApply: AppliedChange?
 
+    /// Recent wallpaper changes, newest first, for the panel's "Recent activity". Kept in memory only.
+    private(set) var history: [AppliedChange] = []
+    static let historyLimit = 20
+
+    /// Records a change as `lastApply` and at the top of `history`.
+    func record(_ change: AppliedChange) {
+        lastApply = change
+        if change.reason == .manual { lastManualChange = change.date }
+        history.insert(change, at: 0)
+        if history.count > Self.historyLimit { history.removeLast(history.count - Self.historyLimit) }
+    }
+
     /// The slot the schedule wants for a given moment, or nil when the schedule is off or has no answer.
     /// Set by `ScheduleEngine.start`.
     @ObservationIgnored var scheduledSlot: (@MainActor (Date) -> Int?)?

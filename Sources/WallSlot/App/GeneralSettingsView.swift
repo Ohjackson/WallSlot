@@ -14,21 +14,21 @@ struct GeneralSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Launch at login", isOn: $launchAtLogin)
+                Toggle(L("Launch at login"), isOn: $launchAtLogin)
                     .onChange(of: launchAtLogin) { _, enabled in setLaunchAtLogin(enabled) }
                 if let loginError {
                     Text(loginError).font(.caption).foregroundStyle(.red)
                 }
-                Toggle("Show the current slot number in the menu bar", isOn: $settings.settings.general.showSlotNumber)
+                Toggle(L("Show the current slot number in the menu bar"), isOn: $settings.settings.general.showSlotNumber)
             }
             Section {
-                Text("macOS changes the wallpaper only on the current Space of each display. Other Spaces keep their wallpaper.")
+                Text(L("macOS changes the wallpaper only on the current Space of each display. Other Spaces keep their wallpaper."))
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
             Section {
-                LabeledContent("WallSlot", value: version)
-                Text("Free and open source under the MIT License.")
+                LabeledContent(L("Version"), value: version)
+                Text(L("Free and open source under the MIT License."))
                     .font(.callout)
                     .foregroundStyle(.secondary)
             }
@@ -45,7 +45,7 @@ struct GeneralSettingsView: View {
             }
             loginError = nil
         } catch {
-            loginError = "Could not change login item: \(error.localizedDescription)"
+            loginError = L("Could not change the login item: %@", error.localizedDescription)
             launchAtLogin = SMAppService.mainApp.status == .enabled
         }
     }
